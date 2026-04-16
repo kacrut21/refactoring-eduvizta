@@ -1,0 +1,17 @@
+@include('ijazah._pdf_ijazah', [
+    'NoIjazah' => $NoIjazah,
+    'NoSeriIjazah' => $NoSeriIjazah,
+    'NoSK' => $NoSK,
+    'TanggalLulus' => $TanggalLulus,
+    'TanggalCetak' => $TanggalCetak,
+    'NPM' => $NPM,
+    'Nama' => $Nama,
+    'ProdiID' => $ProdiID,
+    'JenjangID' => $JenjangID,
+    'TempatLahir' => $TempatLahir,
+    'TanggalLahir' => $TanggalLahir,
+    'identitas' => $identitas,
+    'ketua' => $ketua ?? null,
+    'wakilKetua' => $wakilKetua ?? null,
+    'showPageBreak' => false,
+])

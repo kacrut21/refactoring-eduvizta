@@ -330,8 +330,8 @@
 	<script src="{{ asset('assets/template1/assets/js/pages/form-advanced.init.js') }}"></script>
 
 
-	<script src="{{ asset('assets/tinymceV4/jquery.tinymce.min.js') }}"></script>
-	<script src="{{ asset('assets/tinymceV4/tinymce.min.js') }}"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/4.9.11/tinymce.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/4.9.11/jquery.tinymce.min.js"></script>
 
 	<!-- Jquery Mask -->
 	<script src="{{ asset('assets/template1/scripts/jquery.mask.min.js') }}"></script>
@@ -527,7 +527,8 @@
 		function load_modal(header,body,footer)
 		{
 			$('#load_modal .modal-title').html(header);
-			$('#load_modal .modal-body').load("{{ url('') }}/"+body);
+            var url_load = (body.includes('http://') || body.includes('https://')) ? body : "{{ url('') }}/" + body;
+			$('#load_modal .modal-body').load(url_load);
 
 			if(footer != null)
 			{
@@ -551,7 +552,8 @@
 		function load_modalLarge(header,body,footer)
 		{
 			$('#load_modal_large .modal-title').html(header);
-			$('#load_modal_large .modal-body').load("{{ url('') }}/"+body);
+            var url_load = (body.includes('http://') || body.includes('https://')) ? body : "{{ url('') }}/" + body;
+			$('#load_modal_large .modal-body').load(url_load);
 
 			if(footer != null)
 			{
@@ -565,7 +567,8 @@
 		function load_modalExtraLarge(header,body,footer)
 		{
 			$('#load_modal_xtralarge .modal-title').html(header);
-			$('#load_modal_xtralarge .modal-body').load("{{ url('') }}/"+body);
+            var url_load = (body.includes('http://') || body.includes('https://')) ? body : "{{ url('') }}/" + body;
+			$('#load_modal_xtralarge .modal-body').load(url_load);
 
 			if(footer != null)
 			{

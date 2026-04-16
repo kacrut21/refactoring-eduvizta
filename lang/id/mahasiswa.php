@@ -92,7 +92,7 @@ return [
 
     'P' => 'Pindah',
     'B' => 'Baru',
-    
+
     // Additional keys seen in views but missing from lang file
     'add' => 'Tambah',
     'edit' => 'Ubah',
@@ -107,6 +107,7 @@ return [
     'confirm_header' => 'Konfirmasi',
     'confirm_message' => 'Apakah Anda yakin ingin menghapus data ini?',
     'close' => 'Tutup',
+    'search' => 'Cari',
     'alert_success_delete' => 'Data berhasil dihapus!',
     'alert_error_delete' => 'Terjadi kesalahan saat menghapus data.',
 ];

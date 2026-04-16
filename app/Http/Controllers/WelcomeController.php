@@ -10,7 +10,7 @@ class WelcomeController extends Controller
 {
     protected $service;
 
-    public function __construct(\App\Services\WelcomeService $service) 
+    public function __construct(\App\Services\WelcomeService $service)
     {
         $this->service = $service;
     }
@@ -31,7 +31,7 @@ class WelcomeController extends Controller
     {
         $post = $request->all();
         $level = session('LevelUser');
-        
+
         $status = $this->service->cek_logout($post, $level);
 
         return response()->json($status);
@@ -40,7 +40,7 @@ class WelcomeController extends Controller
     public function get_modul_grup($url)
     {
         $status = $this->service->get_modul_grup($url);
-        
+
         return $status;
     }
 
@@ -48,7 +48,7 @@ class WelcomeController extends Controller
     {
         // $id is the MdlGrpID
         $userId = session('UserID');
-        
+
         // Cek login (Jika belum, kembalikan response kosong/error handling)
         if(!$userId) {
             return '';
@@ -62,5 +62,16 @@ class WelcomeController extends Controller
 
         // Render blade view dengan data $menus
         return view('layouts.menu1', compact('menus', 'id'));
+    }
+
+    public function devmode()
+    {
+        session(['devmode' => 1]);
+
+        ob_start();
+        var_dump(session('devmode'));
+        $output = ob_get_clean();
+
+        return response($output)->header('Content-Type', 'text/plain');
     }
 }

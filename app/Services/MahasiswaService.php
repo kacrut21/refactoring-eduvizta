@@ -11,12 +11,12 @@ class MahasiswaService
     {
         $user_id = Session::get('UserID');
         $user = DB::table('user')->where('ID', $user_id)->first();
-        
+
         $arrProgram = null;
         if ($user && $user->ProgramID) {
             $arrProgram = explode(",", $user->ProgramID);
         }
-        
+
         $arrProdi = null;
         if ($user && $user->ProdiID) {
             $arrProdi = explode(",", $user->ProdiID);
@@ -49,14 +49,14 @@ class MahasiswaService
         if ($SemesterMasuk) $query->where('mahasiswa.SemesterMasuk', $SemesterMasuk);
         if ($JenjangID) $query->where('mahasiswa.JenjangID', $JenjangID);
         if ($ID) $query->where('mahasiswa.ID', $ID);
-        
+
         if ($keyword) {
             $query->where(function($q) use ($keyword) {
                 $q->where('mahasiswa.NPM', 'LIKE', "%{$keyword}%")
                   ->orWhere('mahasiswa.Nama', 'LIKE', "%{$keyword}%");
             });
         }
-        
+
         if (!empty($statusPindahan)) {
             $query->where('mahasiswa.StatusPindahan', $statusPindahan);
         }
@@ -92,17 +92,17 @@ class MahasiswaService
     {
         $user_id = Session::get('UserID');
         $user = DB::table('user')->where('ID', $user_id)->first();
-        
+
         $arrProgram = null;
         if ($user && $user->ProgramID) {
             $arrProgram = explode(",", $user->ProgramID);
         }
-        
+
         $arrProdi = null;
         if ($user && $user->ProdiID) {
             $arrProdi = explode(",", $user->ProdiID);
         }
-            
+
         $query = DB::table('mahasiswa');
         $query->select('mahasiswa.*');
 
@@ -129,14 +129,14 @@ class MahasiswaService
         if ($TahunMasuk) $query->where('mahasiswa.TahunMasuk', $TahunMasuk);
         if ($SemesterMasuk) $query->where('mahasiswa.SemesterMasuk', $SemesterMasuk);
         if ($JenjangID) $query->where('mahasiswa.JenjangID', $JenjangID);
-        
+
         if ($keyword) {
             $query->where(function($q) use ($keyword) {
                 $q->where('mahasiswa.NPM', 'LIKE', "%{$keyword}%")
                   ->orWhere('mahasiswa.Nama', 'LIKE', "%{$keyword}%");
             });
         }
-        
+
         if (!empty($statusPindahan)) {
             $query->where('mahasiswa.StatusPindahan', $statusPindahan);
         }
@@ -147,7 +147,7 @@ class MahasiswaService
 
         $query->where('mahasiswa.jenis_mhsw', 'mhsw');
         $query->groupBy('mahasiswa.ID');
-        
+
         return $query->get()->count();
     }
 
@@ -186,5 +186,85 @@ class MahasiswaService
             'jenjang' => 'SMA'
         ];
         return DB::table('sekolahdata')->insertGetId($insert);
+    }
+
+    public function json_mahasiswa2($search = '', $page = 0, $programID = '', $prodiID = '')
+    {
+        $limit = 30;
+        $offset = ((int) $page > 0 ? ((int) $page - 1) : 0) * $limit;
+
+        $baseQuery = DB::table('mahasiswa')
+            ->select('ID', 'NPM', 'Nama', 'Foto', 'Kelamin', 'ProdiID', 'ProgramID')
+            ->where('jenis_mhsw', 'mhsw');
+
+        if ($programID !== '') {
+            $baseQuery->where('ProgramID', $programID);
+        }
+
+        if ($prodiID !== '') {
+            $baseQuery->where('ProdiID', $prodiID);
+        }
+
+        if ($search !== '') {
+            $baseQuery->where(function ($query) use ($search) {
+                $query->where('NPM', 'like', '%' . $search . '%')
+                    ->orWhere('Nama', 'like', '%' . $search . '%');
+            });
+        }
+
+        $totalCount = (clone $baseQuery)->count();
+
+        $data = $baseQuery
+            ->orderBy('Nama', 'ASC')
+            ->offset($offset)
+            ->limit($limit)
+            ->get();
+
+        return [
+            'data' => $data,
+            'total_count' => $totalCount,
+        ];
+    }
+
+    public function json_mahasiswa_konversi($search = '', $page = 0, $programID = '', $prodiID = '', $notNpm = '')
+    {
+        $limit = 30;
+        $offset = ((int) $page > 0 ? ((int) $page - 1) : 0) * $limit;
+
+        $baseQuery = DB::table('mahasiswa')
+            ->select('ID', 'NPM', 'Nama', 'Foto', 'Kelamin', 'ProdiID', 'ProgramID')
+            ->where('jenis_mhsw', 'mhsw');
+
+        if ($programID !== '') {
+            $baseQuery->where('ProgramID', $programID);
+        }
+
+        if ($prodiID !== '') {
+            $baseQuery->where('ProdiID', $prodiID);
+        }
+
+        if ($notNpm !== '') {
+            $baseQuery->where('NPM', '!=', $notNpm);
+        }
+
+        if ($search !== '') {
+            $baseQuery->where(function ($query) use ($search) {
+                $query->where('NPM', 'like', '%' . $search . '%')
+                    ->orWhere('Nama', 'like', '%' . $search . '%');
+            });
+        }
+
+        $totalCount = (clone $baseQuery)->count();
+
+        $data = $baseQuery
+            ->orderBy('Nama', 'ASC')
+            ->offset($offset)
+            ->limit($limit)
+            ->get();
+
+        return [
+            'data' => $data,
+            'total_count' => $totalCount,
+        ];
     }
 }

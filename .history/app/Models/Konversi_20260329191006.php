@@ -1,0 +1,18 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Konversi extends Model
+{
+    protected $table = 'konversi';
+    protected $primaryKey = 'ID';
+    public $timestamps = false;
+    protected $guarded = [];
+
+    public function details()
+    {
+        return $this->hasMany(KonversiDetail::class, 'KonversiID', 'ID');
+    }
+}

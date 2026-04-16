@@ -26,7 +26,7 @@ class MahasiswaController extends Controller
                 $lang = 'indonesia';
                 Session::put('language', $lang);
             }
-            
+
             // Map legacy language names to Laravel locales
             $locale = ($lang === 'indonesia' || $lang === 'id') ? 'id' : 'en';
             app()->setLocale($locale);
@@ -65,7 +65,7 @@ class MahasiswaController extends Controller
         return view('mahasiswa.v_mahasiswa', $data);
     }
 
-    public function search(Request $request)
+    public function search(Request $request, $offset = 0)
     {
         $ProgramID = $request->input('ProgramID', '');
         $ProdiID = $request->input('ProdiID', '');
@@ -80,30 +80,18 @@ class MahasiswaController extends Controller
         $descasc = $request->input('descasc', 'ASC');
 
         $limit = 10;
-        $offset = $request->input('offset', 0);
+        $data['offset'] = $offset;
 
         $data['query'] = $this->service->get_data($limit, $offset, $ProgramID, $ProdiID, $KelasID, $StatusMhswID, $TahunMasuk, $JenjangID, $keyword, '', $statusPindahan, '', $SemesterMasuk, $orderby, $descasc);
         $jml = $this->service->count_all($ProgramID, $ProdiID, $KelasID, $StatusMhswID, $TahunMasuk, $JenjangID, $keyword, $statusPindahan, '', $SemesterMasuk, $orderby, $descasc);
 
         $data['total_row'] = "Total Data : " . $jml;
-        $data['offset'] = $offset;
 
         $data['Delete'] = $this->Delete;
         $data['Update'] = $this->Update;
 
         // Paginasi HTML (disederhanakan untuk adaptasi)
-        $data['link'] = "";
-        if ($jml > $limit) {
-            $pages = ceil($jml / $limit);
-            $links = '<ul class="pagination pagination-sm">';
-            for ($i = 1; $i <= $pages; $i++) {
-                $off = ($i - 1) * $limit;
-                $active = ($offset == $off) ? 'active' : '';
-                $links .= '<li class="page-item ' . $active . '"><a class="page-link" href="javascript:void(0)" onclick="filter(\'' . url('mahasiswa/search') . '?offset=' . $off . '\')">' . $i . '</a></li>';
-            }
-            $links .= '</ul>';
-            $data['link'] = $links;
-        }
+        $data['link'] = load_pagination($jml, $limit, $offset, 'search', 'filter');
 
         return view('mahasiswa.s_mahasiswa', $data);
     }
@@ -302,5 +290,85 @@ class MahasiswaController extends Controller
     public function pdf_ktm(Request $request)
     {
         return response("PDF KTM output mapped.", 200);
+    }
+
+    public function json_mahasiswa2(Request $request)
+    {
+        $search = strip_tags(trim($request->input('q', '')));
+        $page = strip_tags(trim($request->input('page', 0)));
+        $programID = strip_tags(trim($request->input('ProgramID', '')));
+        $prodiID = strip_tags(trim($request->input('ProdiID', '')));
+
+        $result_data = $this->service->json_mahasiswa2($search, $page, $programID, $prodiID);
+        $mahasiswa = $result_data['data'];
+        $found = count($mahasiswa);
+
+        $data = [];
+        if ($found > 0) {
+            foreach ($mahasiswa as $value) {
+                $data[] = [
+                    'id' => $value->ID,
+                    'text' => trim(($value->NPM ?? '') . ' | ' . ($value->Nama ?? '')),
+                    'foto' => get_photo($value->NPM ?? '', $value->Foto ?? '', $value->Kelamin ?? '', 'mahasiswa'),
+                    'npm' => $value->NPM ?? '',
+                    'nama' => $value->Nama ?? '',
+                ];
+            }
+        } else {
+            $data[] = [
+                'id' => '',
+                'text' => 'Data tidak ditemukan.',
+                'foto' => 'Empty',
+                'npm' => '',
+                'nama' => 'Data tidak ditemukan.',
+            ];
+        }
+
+        return response()->json([
+            'total_count' => $result_data['total_count'],
+            'items' => $data,
+        ]);
+    }
+
+    public function json_mahasiswa(Request $request, string $type = '')
+    {
+        $search = strip_tags(trim($request->input('q', '')));
+        $page = strip_tags(trim($request->input('page', 0)));
+        $programID = strip_tags(trim($request->input('ProgramID', '')));
+        $prodiID = strip_tags(trim($request->input('ProdiID', '')));
+        $notNpm = strip_tags(trim($request->input('Not_NPM', '')));
+
+        $resultData = $this->service->json_mahasiswa_konversi($search, $page, $programID, $prodiID, $notNpm);
+        $mahasiswa = $resultData['data'];
+
+        $items = [];
+        if (count($mahasiswa) > 0) {
+            foreach ($mahasiswa as $value) {
+                $items[] = [
+                    'id' => $value->NPM ?? '',
+                    'mhswid' => $value->ID,
+                    'text' => trim(($value->NPM ?? '') . ' | ' . ($value->Nama ?? '')),
+                    'foto' => get_photo($value->NPM ?? '', $value->Foto ?? '', $value->Kelamin ?? '', 'mahasiswa'),
+                    'npm' => $value->NPM ?? '',
+                    'nama' => $value->Nama ?? '',
+                    'type' => $type,
+                ];
+            }
+        } else {
+            $items[] = [
+                'id' => '',
+                'mhswid' => '',
+                'text' => 'Data tidak ditemukan.',
+                'foto' => 'Empty',
+                'npm' => '',
+                'nama' => 'Data tidak ditemukan.',
+                'type' => $type,
+            ];
+        }
+
+        return response()->json([
+            'total_count' => $resultData['total_count'],
+            'items' => $items,
+        ]);
     }
 }

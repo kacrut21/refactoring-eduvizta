@@ -1,0 +1,993 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\WelcomeController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\LevelController;
+use App\Http\Controllers\LevelModulController;
+use App\Http\Controllers\MasterModulController;
+use App\Http\Controllers\ModulGrupController;
+use App\Http\Controllers\ModulController;
+use App\Http\Controllers\SubmodulController;
+use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\DosenController;
+use App\Http\Controllers\ListDosenKbkController;
+use App\Http\Controllers\RekapPembimbingController;
+use App\Http\Controllers\RekapPembimbingSkripsiController;
+use App\Http\Controllers\PembimbingController;
+use App\Http\Controllers\TahunController;
+use App\Http\Controllers\C_generatenim;
+use App\Http\Controllers\C_editnpm;
+use App\Http\Controllers\StudentRecordController;
+use App\Http\Controllers\KelasController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\ResetPasswordController;
+use App\Http\Controllers\KonversiController;
+use App\Http\Controllers\DetailKurikulumController;
+use App\Http\Controllers\KurikulumController;
+use App\Http\Controllers\AgamaController;
+use App\Http\Controllers\JenisSekolahController;
+use App\Http\Controllers\JurusanSekolahController;
+use App\Http\Controllers\PekerjaanController;
+use App\Http\Controllers\PenghasilanController;
+use App\Http\Controllers\StatusMahasiswaController;
+use App\Http\Controllers\JenisPendaftaranController;
+use App\Http\Controllers\ProgramController;
+use App\Http\Controllers\JenjangController;
+use App\Http\Controllers\FakultasController;
+use App\Http\Controllers\ProgramStudiController;
+use App\Http\Controllers\KampusController;
+use App\Http\Controllers\PengumumanController;
+use App\Http\Controllers\PesertaWisudaController;
+use App\Http\Controllers\VerifikasiLayakWisudaController;
+use App\Http\Controllers\WisudaController;
+
+Route::get('/', [WelcomeController::class , 'index'])->name('welcome');
+
+// Dashboard protected by Session Login
+Route::middleware([\App\Http\Middleware\CheckUserSession::class])->group(function () {
+    Route::get('dashboard', [DashboardController::class , 'index'])->name('dashboard');
+    Route::get('dashboard/reset', [DashboardController::class , 'reset'])->name('dashboard.reset');
+    Route::get('dashboard/modul/{id}', [DashboardController::class , 'set_modul'])->name('dashboard.set_modul');
+});
+
+Route::prefix('welcome')->group(function () {
+
+    Route::get('/search_alur', [WelcomeController::class , 'search_alur']);
+    Route::post('/cek_logout', [WelcomeController::class , 'cek_logout']);
+    Route::get('/devmode', [WelcomeController::class , 'devmode']);
+    Route::get('/menu/{id}', [WelcomeController::class , 'menu']);
+    Route::get('/help/{id}', [WelcomeController::class , 'help']);
+    Route::get('/cariuser/{id}', [WelcomeController::class , 'cariuser']);
+    Route::post('/change_language/{lang}/{i18}', [WelcomeController::class , 'change_language']);
+    Route::post('/fd', [WelcomeController::class , 'fd']);
+
+});
+
+Route::prefix('level')->group(function () {
+    Route::get('/', [LevelController::class , 'index']);
+    Route::match (['get', 'post'], 'search/{offset?}', [LevelController::class , 'search']);
+    Route::get('add', [LevelController::class , 'add']);
+    Route::get('view/{id}', [LevelController::class , 'view']);
+    Route::post('save/{save}', [LevelController::class , 'save']);
+    Route::post('delete', [LevelController::class , 'delete']);
+    Route::get('pdf', [LevelController::class , 'pdf']);
+    Route::get('excel', [LevelController::class , 'excel']);
+});
+
+Route::prefix('levelmodul')->group(function () {
+    Route::get('/', [LevelModulController::class , 'index']);
+    Route::match (['get', 'post'], 'search', [LevelModulController::class , 'search']);
+    Route::get('add', [LevelModulController::class , 'add']);
+    Route::get('view/{id}', [LevelModulController::class , 'view']);
+    Route::post('save/{save}', [LevelModulController::class , 'save']);
+    Route::post('delete', [LevelModulController::class , 'delete']);
+    Route::get('pdf', [LevelModulController::class , 'pdf']);
+    Route::get('excel', [LevelModulController::class , 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_mastermodul')->group(function () {
+    Route::get('/', [MasterModulController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [MasterModulController::class, 'search']);
+    Route::get('add', [MasterModulController::class, 'add']);
+    Route::get('view/{id}', [MasterModulController::class, 'view']);
+    Route::post('save/{save}', [MasterModulController::class, 'save']);
+    Route::post('delete', [MasterModulController::class, 'delete']);
+    Route::get('pdf', [MasterModulController::class, 'pdf']);
+    Route::get('excel', [MasterModulController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('mastermodul')->group(function () {
+    Route::get('/', [MasterModulController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [MasterModulController::class, 'search']);
+    Route::get('add', [MasterModulController::class, 'add']);
+    Route::get('view/{id}', [MasterModulController::class, 'view']);
+    Route::post('save/{save}', [MasterModulController::class, 'save']);
+    Route::post('delete', [MasterModulController::class, 'delete']);
+    Route::get('pdf', [MasterModulController::class, 'pdf']);
+    Route::get('excel', [MasterModulController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_modulgrup')->group(function () {
+    Route::get('/', [ModulGrupController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [ModulGrupController::class, 'search']);
+    Route::get('add', [ModulGrupController::class, 'add']);
+    Route::get('view/{id}', [ModulGrupController::class, 'view']);
+    Route::post('save/{save}', [ModulGrupController::class, 'save']);
+    Route::post('delete', [ModulGrupController::class, 'delete']);
+    Route::get('pdf', [ModulGrupController::class, 'pdf']);
+    Route::get('excel', [ModulGrupController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('modulgrup')->group(function () {
+    Route::get('/', [ModulGrupController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [ModulGrupController::class, 'search']);
+    Route::get('add', [ModulGrupController::class, 'add']);
+    Route::get('view/{id}', [ModulGrupController::class, 'view']);
+    Route::post('save/{save}', [ModulGrupController::class, 'save']);
+    Route::post('delete', [ModulGrupController::class, 'delete']);
+    Route::get('pdf', [ModulGrupController::class, 'pdf']);
+    Route::get('excel', [ModulGrupController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_modul')->group(function () {
+    Route::get('/', [ModulController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [ModulController::class, 'search']);
+    Route::get('add', [ModulController::class, 'add']);
+    Route::get('view/{id}', [ModulController::class, 'view']);
+    Route::post('save/{save}', [ModulController::class, 'save']);
+    Route::post('delete', [ModulController::class, 'delete']);
+    Route::get('pdf', [ModulController::class, 'pdf']);
+    Route::get('excel', [ModulController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('modul')->group(function () {
+    Route::get('/', [ModulController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [ModulController::class, 'search']);
+    Route::get('add', [ModulController::class, 'add']);
+    Route::get('view/{id}', [ModulController::class, 'view']);
+    Route::post('save/{save}', [ModulController::class, 'save']);
+    Route::post('delete', [ModulController::class, 'delete']);
+    Route::get('pdf', [ModulController::class, 'pdf']);
+    Route::get('excel', [ModulController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_submodul')->group(function () {
+    Route::get('/', [SubmodulController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [SubmodulController::class, 'search']);
+    Route::get('add', [SubmodulController::class, 'add']);
+    Route::get('view/{id}', [SubmodulController::class, 'view']);
+    Route::post('save/{save}', [SubmodulController::class, 'save']);
+    Route::post('delete', [SubmodulController::class, 'delete']);
+    Route::get('pdf', [SubmodulController::class, 'pdf']);
+    Route::get('excel', [SubmodulController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('submodul')->group(function () {
+    Route::get('/', [SubmodulController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [SubmodulController::class, 'search']);
+    Route::get('add', [SubmodulController::class, 'add']);
+    Route::get('view/{id}', [SubmodulController::class, 'view']);
+    Route::post('save/{save}', [SubmodulController::class, 'save']);
+    Route::post('delete', [SubmodulController::class, 'delete']);
+    Route::get('pdf', [SubmodulController::class, 'pdf']);
+    Route::get('excel', [SubmodulController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_agama')->group(function () {
+    Route::get('/', [AgamaController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [AgamaController::class, 'search']);
+    Route::get('add', [AgamaController::class, 'add']);
+    Route::get('view/{id}', [AgamaController::class, 'view']);
+    Route::post('save/{save}', [AgamaController::class, 'save']);
+    Route::post('delete', [AgamaController::class, 'delete']);
+    Route::get('pdf', [AgamaController::class, 'pdf']);
+    Route::get('excel', [AgamaController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('agama')->group(function () {
+    Route::get('/', [AgamaController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [AgamaController::class, 'search']);
+    Route::get('add', [AgamaController::class, 'add']);
+    Route::get('view/{id}', [AgamaController::class, 'view']);
+    Route::post('save/{save}', [AgamaController::class, 'save']);
+    Route::post('delete', [AgamaController::class, 'delete']);
+    Route::get('pdf', [AgamaController::class, 'pdf']);
+    Route::get('excel', [AgamaController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_jenissekolah')->group(function () {
+    Route::get('/', [JenisSekolahController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [JenisSekolahController::class, 'search']);
+    Route::get('add', [JenisSekolahController::class, 'add']);
+    Route::get('view/{id}', [JenisSekolahController::class, 'view']);
+    Route::post('save/{save}', [JenisSekolahController::class, 'save']);
+    Route::post('delete', [JenisSekolahController::class, 'delete']);
+    Route::get('pdf', [JenisSekolahController::class, 'pdf']);
+    Route::get('excel', [JenisSekolahController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('jenissekolah')->group(function () {
+    Route::get('/', [JenisSekolahController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [JenisSekolahController::class, 'search']);
+    Route::get('add', [JenisSekolahController::class, 'add']);
+    Route::get('view/{id}', [JenisSekolahController::class, 'view']);
+    Route::post('save/{save}', [JenisSekolahController::class, 'save']);
+    Route::post('delete', [JenisSekolahController::class, 'delete']);
+    Route::get('pdf', [JenisSekolahController::class, 'pdf']);
+    Route::get('excel', [JenisSekolahController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_jurusansekolah')->group(function () {
+    Route::get('/', [JurusanSekolahController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [JurusanSekolahController::class, 'search']);
+    Route::get('add', [JurusanSekolahController::class, 'add']);
+    Route::get('view/{id}', [JurusanSekolahController::class, 'view']);
+    Route::post('save/{save}', [JurusanSekolahController::class, 'save']);
+    Route::post('delete', [JurusanSekolahController::class, 'delete']);
+    Route::get('pdf', [JurusanSekolahController::class, 'pdf']);
+    Route::get('excel', [JurusanSekolahController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('jurusansekolah')->group(function () {
+    Route::get('/', [JurusanSekolahController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [JurusanSekolahController::class, 'search']);
+    Route::get('add', [JurusanSekolahController::class, 'add']);
+    Route::get('view/{id}', [JurusanSekolahController::class, 'view']);
+    Route::post('save/{save}', [JurusanSekolahController::class, 'save']);
+    Route::post('delete', [JurusanSekolahController::class, 'delete']);
+    Route::get('pdf', [JurusanSekolahController::class, 'pdf']);
+    Route::get('excel', [JurusanSekolahController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_pekerjaan')->group(function () {
+    Route::get('/', [PekerjaanController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [PekerjaanController::class, 'search']);
+    Route::get('add', [PekerjaanController::class, 'add']);
+    Route::get('view/{id}', [PekerjaanController::class, 'view']);
+    Route::post('save/{save}', [PekerjaanController::class, 'save']);
+    Route::post('delete', [PekerjaanController::class, 'delete']);
+    Route::get('pdf', [PekerjaanController::class, 'pdf']);
+    Route::get('excel', [PekerjaanController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('pekerjaan')->group(function () {
+    Route::get('/', [PekerjaanController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [PekerjaanController::class, 'search']);
+    Route::get('add', [PekerjaanController::class, 'add']);
+    Route::get('view/{id}', [PekerjaanController::class, 'view']);
+    Route::post('save/{save}', [PekerjaanController::class, 'save']);
+    Route::post('delete', [PekerjaanController::class, 'delete']);
+    Route::get('pdf', [PekerjaanController::class, 'pdf']);
+    Route::get('excel', [PekerjaanController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_penghasilan')->group(function () {
+    Route::get('/', [PenghasilanController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [PenghasilanController::class, 'search']);
+    Route::get('add', [PenghasilanController::class, 'add']);
+    Route::get('view/{id}', [PenghasilanController::class, 'view']);
+    Route::post('save/{save}', [PenghasilanController::class, 'save']);
+    Route::post('delete', [PenghasilanController::class, 'delete']);
+    Route::get('pdf', [PenghasilanController::class, 'pdf']);
+    Route::get('excel', [PenghasilanController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('penghasilan')->group(function () {
+    Route::get('/', [PenghasilanController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [PenghasilanController::class, 'search']);
+    Route::get('add', [PenghasilanController::class, 'add']);
+    Route::get('view/{id}', [PenghasilanController::class, 'view']);
+    Route::post('save/{save}', [PenghasilanController::class, 'save']);
+    Route::post('delete', [PenghasilanController::class, 'delete']);
+    Route::get('pdf', [PenghasilanController::class, 'pdf']);
+    Route::get('excel', [PenghasilanController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_statusmahasiswa')->group(function () {
+    Route::get('/', [StatusMahasiswaController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [StatusMahasiswaController::class, 'search']);
+    Route::get('add', [StatusMahasiswaController::class, 'add']);
+    Route::get('view/{id}', [StatusMahasiswaController::class, 'view']);
+    Route::post('save/{save}', [StatusMahasiswaController::class, 'save']);
+    Route::post('delete', [StatusMahasiswaController::class, 'delete']);
+    Route::get('pdf', [StatusMahasiswaController::class, 'pdf']);
+    Route::get('excel', [StatusMahasiswaController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('statusmahasiswa')->group(function () {
+    Route::get('/', [StatusMahasiswaController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [StatusMahasiswaController::class, 'search']);
+    Route::get('add', [StatusMahasiswaController::class, 'add']);
+    Route::get('view/{id}', [StatusMahasiswaController::class, 'view']);
+    Route::post('save/{save}', [StatusMahasiswaController::class, 'save']);
+    Route::post('delete', [StatusMahasiswaController::class, 'delete']);
+    Route::get('pdf', [StatusMahasiswaController::class, 'pdf']);
+    Route::get('excel', [StatusMahasiswaController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_jenis_pendaftaran')->group(function () {
+    Route::get('/', [JenisPendaftaranController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [JenisPendaftaranController::class, 'search']);
+    Route::get('add', [JenisPendaftaranController::class, 'add']);
+    Route::get('view/{id}', [JenisPendaftaranController::class, 'view']);
+    Route::post('save/{save}', [JenisPendaftaranController::class, 'save']);
+    Route::post('changestatus', [JenisPendaftaranController::class, 'changestatus']);
+    Route::post('delete', [JenisPendaftaranController::class, 'delete']);
+    Route::get('pdf', [JenisPendaftaranController::class, 'pdf']);
+    Route::get('excel', [JenisPendaftaranController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('jenis_pendaftaran')->group(function () {
+    Route::get('/', [JenisPendaftaranController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [JenisPendaftaranController::class, 'search']);
+    Route::get('add', [JenisPendaftaranController::class, 'add']);
+    Route::get('view/{id}', [JenisPendaftaranController::class, 'view']);
+    Route::post('save/{save}', [JenisPendaftaranController::class, 'save']);
+    Route::post('changestatus', [JenisPendaftaranController::class, 'changestatus']);
+    Route::post('delete', [JenisPendaftaranController::class, 'delete']);
+    Route::get('pdf', [JenisPendaftaranController::class, 'pdf']);
+    Route::get('excel', [JenisPendaftaranController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_program')->group(function () {
+    Route::get('/', [ProgramController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [ProgramController::class, 'search']);
+    Route::get('add', [ProgramController::class, 'add']);
+    Route::get('view/{id}', [ProgramController::class, 'view']);
+    Route::post('save/{save}', [ProgramController::class, 'save']);
+    Route::post('delete', [ProgramController::class, 'delete']);
+    Route::get('pdf', [ProgramController::class, 'pdf']);
+    Route::get('excel', [ProgramController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('program')->group(function () {
+    Route::get('/', [ProgramController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [ProgramController::class, 'search']);
+    Route::get('add', [ProgramController::class, 'add']);
+    Route::get('view/{id}', [ProgramController::class, 'view']);
+    Route::post('save/{save}', [ProgramController::class, 'save']);
+    Route::post('delete', [ProgramController::class, 'delete']);
+    Route::get('pdf', [ProgramController::class, 'pdf']);
+    Route::get('excel', [ProgramController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_jenjang')->group(function () {
+    Route::get('/', [JenjangController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [JenjangController::class, 'search']);
+    Route::get('add', [JenjangController::class, 'add']);
+    Route::get('view/{id}', [JenjangController::class, 'view']);
+    Route::post('save/{save}', [JenjangController::class, 'save']);
+    Route::post('delete', [JenjangController::class, 'delete']);
+    Route::get('pdf', [JenjangController::class, 'pdf']);
+    Route::get('excel', [JenjangController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('jenjang')->group(function () {
+    Route::get('/', [JenjangController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [JenjangController::class, 'search']);
+    Route::get('add', [JenjangController::class, 'add']);
+    Route::get('view/{id}', [JenjangController::class, 'view']);
+    Route::post('save/{save}', [JenjangController::class, 'save']);
+    Route::post('delete', [JenjangController::class, 'delete']);
+    Route::get('pdf', [JenjangController::class, 'pdf']);
+    Route::get('excel', [JenjangController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_fakultas')->group(function () {
+    Route::get('/', [FakultasController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [FakultasController::class, 'search']);
+    Route::get('add', [FakultasController::class, 'add']);
+    Route::get('view/{id}', [FakultasController::class, 'view']);
+    Route::post('save/{save}', [FakultasController::class, 'save']);
+    Route::post('delete', [FakultasController::class, 'delete']);
+    Route::get('pdf', [FakultasController::class, 'pdf']);
+    Route::get('excel', [FakultasController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('fakultas')->group(function () {
+    Route::get('/', [FakultasController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [FakultasController::class, 'search']);
+    Route::get('add', [FakultasController::class, 'add']);
+    Route::get('view/{id}', [FakultasController::class, 'view']);
+    Route::post('save/{save}', [FakultasController::class, 'save']);
+    Route::post('delete', [FakultasController::class, 'delete']);
+    Route::get('pdf', [FakultasController::class, 'pdf']);
+    Route::get('excel', [FakultasController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_programstudi')->group(function () {
+    Route::match(['get', 'post'], 'search/{offset?}', [ProgramStudiController::class, 'search']);
+    Route::get('add/{fakid?}', [ProgramStudiController::class, 'add'])->whereNumber('fakid');
+    Route::get('view/{id}', [ProgramStudiController::class, 'view']);
+    Route::post('save/{save}', [ProgramStudiController::class, 'save']);
+    Route::post('delete', [ProgramStudiController::class, 'delete']);
+    Route::get('pdf', [ProgramStudiController::class, 'pdf']);
+    Route::get('excel', [ProgramStudiController::class, 'excel']);
+    Route::get('/{fakid?}', [ProgramStudiController::class, 'index'])->whereNumber('fakid');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('programstudi')->group(function () {
+    Route::match(['get', 'post'], 'search/{offset?}', [ProgramStudiController::class, 'search']);
+    Route::get('add/{fakid?}', [ProgramStudiController::class, 'add'])->whereNumber('fakid');
+    Route::get('view/{id}', [ProgramStudiController::class, 'view']);
+    Route::post('save/{save}', [ProgramStudiController::class, 'save']);
+    Route::post('delete', [ProgramStudiController::class, 'delete']);
+    Route::get('pdf', [ProgramStudiController::class, 'pdf']);
+    Route::get('excel', [ProgramStudiController::class, 'excel']);
+    Route::get('/{fakid?}', [ProgramStudiController::class, 'index'])->whereNumber('fakid');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_fakultas/program_studi')->group(function () {
+    Route::match(['get', 'post'], 'search/{offset?}', [ProgramStudiController::class, 'search']);
+    Route::get('add/{fakid?}', [ProgramStudiController::class, 'add'])->whereNumber('fakid');
+    Route::get('view/{id}', [ProgramStudiController::class, 'view']);
+    Route::post('save/{save}', [ProgramStudiController::class, 'save']);
+    Route::post('delete', [ProgramStudiController::class, 'delete']);
+    Route::get('pdf', [ProgramStudiController::class, 'pdf']);
+    Route::get('excel', [ProgramStudiController::class, 'excel']);
+    Route::get('/{fakid?}', [ProgramStudiController::class, 'index'])->whereNumber('fakid');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('fakultas/program_studi')->group(function () {
+    Route::match(['get', 'post'], 'search/{offset?}', [ProgramStudiController::class, 'search']);
+    Route::get('add/{fakid?}', [ProgramStudiController::class, 'add'])->whereNumber('fakid');
+    Route::get('view/{id}', [ProgramStudiController::class, 'view']);
+    Route::post('save/{save}', [ProgramStudiController::class, 'save']);
+    Route::post('delete', [ProgramStudiController::class, 'delete']);
+    Route::get('pdf', [ProgramStudiController::class, 'pdf']);
+    Route::get('excel', [ProgramStudiController::class, 'excel']);
+    Route::get('/{fakid?}', [ProgramStudiController::class, 'index'])->whereNumber('fakid');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_kampus')->group(function () {
+    Route::get('/', [KampusController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [KampusController::class, 'search']);
+    Route::get('add', [KampusController::class, 'add']);
+    Route::get('view/{id}', [KampusController::class, 'view']);
+    Route::post('save/{save}', [KampusController::class, 'save']);
+    Route::post('delete', [KampusController::class, 'delete']);
+    Route::get('pdf', [KampusController::class, 'pdf']);
+    Route::get('excel', [KampusController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('kampus')->group(function () {
+    Route::get('/', [KampusController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [KampusController::class, 'search']);
+    Route::get('add', [KampusController::class, 'add']);
+    Route::get('view/{id}', [KampusController::class, 'view']);
+    Route::post('save/{save}', [KampusController::class, 'save']);
+    Route::post('delete', [KampusController::class, 'delete']);
+    Route::get('pdf', [KampusController::class, 'pdf']);
+    Route::get('excel', [KampusController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_pengumuman')->group(function () {
+    Route::get('/', [PengumumanController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [PengumumanController::class, 'search']);
+    Route::get('add', [PengumumanController::class, 'add']);
+    Route::get('view/{id}', [PengumumanController::class, 'view']);
+    Route::post('save/{save}', [PengumumanController::class, 'save']);
+    Route::post('delete', [PengumumanController::class, 'delete']);
+    Route::get('pdf', [PengumumanController::class, 'pdf']);
+    Route::get('excel', [PengumumanController::class, 'excel']);
+    Route::get('sendMessage/{userID}/{tipe}/{pesan}', [PengumumanController::class, 'sendMessage'])->where('pesan', '.*');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('pengumuman')->group(function () {
+    Route::get('/', [PengumumanController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [PengumumanController::class, 'search']);
+    Route::get('add', [PengumumanController::class, 'add']);
+    Route::get('view/{id}', [PengumumanController::class, 'view']);
+    Route::post('save/{save}', [PengumumanController::class, 'save']);
+    Route::post('delete', [PengumumanController::class, 'delete']);
+    Route::get('pdf', [PengumumanController::class, 'pdf']);
+    Route::get('excel', [PengumumanController::class, 'excel']);
+    Route::get('sendMessage/{userID}/{tipe}/{pesan}', [PengumumanController::class, 'sendMessage'])->where('pesan', '.*');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_verifikasi_layak_wisuda')->group(function () {
+    Route::get('/', [VerifikasiLayakWisudaController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [VerifikasiLayakWisudaController::class, 'search']);
+    Route::post('changeKurikulum', [VerifikasiLayakWisudaController::class, 'changeKurikulum']);
+    Route::post('changeTahunMasuk', [VerifikasiLayakWisudaController::class, 'changeTahunMasuk']);
+    Route::post('changeKelas', [VerifikasiLayakWisudaController::class, 'changeKelas']);
+    Route::post('wisuda', [VerifikasiLayakWisudaController::class, 'wisuda']);
+    Route::post('wisuda_all', [VerifikasiLayakWisudaController::class, 'wisudaAll']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('verifikasi_layak_wisuda')->group(function () {
+    Route::get('/', [VerifikasiLayakWisudaController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [VerifikasiLayakWisudaController::class, 'search']);
+    Route::post('changeKurikulum', [VerifikasiLayakWisudaController::class, 'changeKurikulum']);
+    Route::post('changeTahunMasuk', [VerifikasiLayakWisudaController::class, 'changeTahunMasuk']);
+    Route::post('changeKelas', [VerifikasiLayakWisudaController::class, 'changeKelas']);
+    Route::post('wisuda', [VerifikasiLayakWisudaController::class, 'wisuda']);
+    Route::post('wisuda_all', [VerifikasiLayakWisudaController::class, 'wisudaAll']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_wisuda')->group(function () {
+    Route::get('/', [WisudaController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [WisudaController::class, 'search']);
+    Route::get('add', [WisudaController::class, 'add']);
+    Route::get('view/{id}', [WisudaController::class, 'view']);
+    Route::post('save/{save}', [WisudaController::class, 'save']);
+    Route::post('delete', [WisudaController::class, 'delete']);
+    Route::post('bukatutup', [WisudaController::class, 'bukatutup']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('wisuda')->group(function () {
+    Route::get('/', [WisudaController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [WisudaController::class, 'search']);
+    Route::get('add', [WisudaController::class, 'add']);
+    Route::get('view/{id}', [WisudaController::class, 'view']);
+    Route::post('save/{save}', [WisudaController::class, 'save']);
+    Route::post('delete', [WisudaController::class, 'delete']);
+    Route::post('bukatutup', [WisudaController::class, 'bukatutup']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_peserta_wisuda')->group(function () {
+    Route::get('/', [PesertaWisudaController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [PesertaWisudaController::class, 'search']);
+    Route::post('detailDaftar', [PesertaWisudaController::class, 'detailDaftar']);
+    Route::post('editdaftar/{save?}', [PesertaWisudaController::class, 'editdaftar']);
+    Route::post('buktiBayar', [PesertaWisudaController::class, 'buktiBayar']);
+    Route::post('bayar', [PesertaWisudaController::class, 'bayar']);
+    Route::post('bayar_all', [PesertaWisudaController::class, 'bayar_all']);
+    Route::post('update_status', [PesertaWisudaController::class, 'update_status']);
+    Route::post('load_form_peserta_wisuda', [PesertaWisudaController::class, 'load_form_peserta_wisuda']);
+    Route::get('blanko', [PesertaWisudaController::class, 'blanko']);
+    Route::get('cetakBuku', [PesertaWisudaController::class, 'cetakBuku']);
+    Route::get('cetakDaftarHadir', [PesertaWisudaController::class, 'cetakDaftarHadir']);
+    Route::get('downloaddatazip', [PesertaWisudaController::class, 'downloaddatazip']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('peserta_wisuda')->group(function () {
+    Route::get('/', [PesertaWisudaController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [PesertaWisudaController::class, 'search']);
+    Route::post('detailDaftar', [PesertaWisudaController::class, 'detailDaftar']);
+    Route::post('editdaftar/{save?}', [PesertaWisudaController::class, 'editdaftar']);
+    Route::post('buktiBayar', [PesertaWisudaController::class, 'buktiBayar']);
+    Route::post('bayar', [PesertaWisudaController::class, 'bayar']);
+    Route::post('bayar_all', [PesertaWisudaController::class, 'bayar_all']);
+    Route::post('update_status', [PesertaWisudaController::class, 'update_status']);
+    Route::post('load_form_peserta_wisuda', [PesertaWisudaController::class, 'load_form_peserta_wisuda']);
+    Route::get('blanko', [PesertaWisudaController::class, 'blanko']);
+    Route::get('cetakBuku', [PesertaWisudaController::class, 'cetakBuku']);
+    Route::get('cetakDaftarHadir', [PesertaWisudaController::class, 'cetakDaftarHadir']);
+    Route::get('downloaddatazip', [PesertaWisudaController::class, 'downloaddatazip']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_ijazah_mahasiswa')->group(function () {
+    Route::get('/', 'App\Http\Controllers\IjazahMahasiswaController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\IjazahMahasiswaController@search');
+    Route::get('cetakIjazah', 'App\Http\Controllers\IjazahMahasiswaController@cetakIjazah');
+    Route::get('cetak_ijazah_all', 'App\Http\Controllers\IjazahMahasiswaController@cetakIjazahAll');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('ijazah_mahasiswa')->group(function () {
+    Route::get('/', 'App\Http\Controllers\IjazahMahasiswaController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\IjazahMahasiswaController@search');
+    Route::get('cetakIjazah', 'App\Http\Controllers\IjazahMahasiswaController@cetakIjazah');
+    Route::get('cetak_ijazah_all', 'App\Http\Controllers\IjazahMahasiswaController@cetakIjazahAll');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_cek_ambil_krs_skripsi')->group(function () {
+    Route::get('/', 'App\Http\Controllers\CekAmbilKrsSkripsiController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\CekAmbilKrsSkripsiController@search');
+    Route::get('add', 'App\Http\Controllers\CekAmbilKrsSkripsiController@add');
+    Route::get('view/{id}', 'App\Http\Controllers\CekAmbilKrsSkripsiController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\CekAmbilKrsSkripsiController@save');
+    Route::post('delete', 'App\Http\Controllers\CekAmbilKrsSkripsiController@delete');
+    Route::get('pdf', 'App\Http\Controllers\CekAmbilKrsSkripsiController@pdf');
+    Route::get('excel', 'App\Http\Controllers\CekAmbilKrsSkripsiController@excel');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('cek_ambil_krs_skripsi')->group(function () {
+    Route::get('/', 'App\Http\Controllers\CekAmbilKrsSkripsiController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\CekAmbilKrsSkripsiController@search');
+    Route::get('add', 'App\Http\Controllers\CekAmbilKrsSkripsiController@add');
+    Route::get('view/{id}', 'App\Http\Controllers\CekAmbilKrsSkripsiController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\CekAmbilKrsSkripsiController@save');
+    Route::post('delete', 'App\Http\Controllers\CekAmbilKrsSkripsiController@delete');
+    Route::get('pdf', 'App\Http\Controllers\CekAmbilKrsSkripsiController@pdf');
+    Route::get('excel', 'App\Http\Controllers\CekAmbilKrsSkripsiController@excel');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_cek_ambil_krs_pkl')->group(function () {
+    Route::get('/', 'App\Http\Controllers\CekAmbilKrsPklController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\CekAmbilKrsPklController@search');
+    Route::get('add', 'App\Http\Controllers\CekAmbilKrsPklController@add');
+    Route::get('view/{id}', 'App\Http\Controllers\CekAmbilKrsPklController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\CekAmbilKrsPklController@save');
+    Route::post('delete', 'App\Http\Controllers\CekAmbilKrsPklController@delete');
+    Route::get('pdf', 'App\Http\Controllers\CekAmbilKrsPklController@pdf');
+    Route::get('excel', 'App\Http\Controllers\CekAmbilKrsPklController@excel');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('cek_ambil_krs_pkl')->group(function () {
+    Route::get('/', 'App\Http\Controllers\CekAmbilKrsPklController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\CekAmbilKrsPklController@search');
+    Route::get('add', 'App\Http\Controllers\CekAmbilKrsPklController@add');
+    Route::get('view/{id}', 'App\Http\Controllers\CekAmbilKrsPklController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\CekAmbilKrsPklController@save');
+    Route::post('delete', 'App\Http\Controllers\CekAmbilKrsPklController@delete');
+    Route::get('pdf', 'App\Http\Controllers\CekAmbilKrsPklController@pdf');
+    Route::get('excel', 'App\Http\Controllers\CekAmbilKrsPklController@excel');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_cek_ambil_krs_kkn')->group(function () {
+    Route::get('/', 'App\Http\Controllers\CekAmbilKrsKknController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\CekAmbilKrsKknController@search');
+    Route::get('add', 'App\Http\Controllers\CekAmbilKrsKknController@add');
+    Route::get('view/{id}', 'App\Http\Controllers\CekAmbilKrsKknController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\CekAmbilKrsKknController@save');
+    Route::post('delete', 'App\Http\Controllers\CekAmbilKrsKknController@delete');
+    Route::get('pdf', 'App\Http\Controllers\CekAmbilKrsKknController@pdf');
+    Route::get('excel', 'App\Http\Controllers\CekAmbilKrsKknController@excel');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('cek_ambil_krs_kkn')->group(function () {
+    Route::get('/', 'App\Http\Controllers\CekAmbilKrsKknController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\CekAmbilKrsKknController@search');
+    Route::get('add', 'App\Http\Controllers\CekAmbilKrsKknController@add');
+    Route::get('view/{id}', 'App\Http\Controllers\CekAmbilKrsKknController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\CekAmbilKrsKknController@save');
+    Route::post('delete', 'App\Http\Controllers\CekAmbilKrsKknController@delete');
+    Route::get('pdf', 'App\Http\Controllers\CekAmbilKrsKknController@pdf');
+    Route::get('excel', 'App\Http\Controllers\CekAmbilKrsKknController@excel');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_cek_ambil_krs_komprehensif')->group(function () {
+    Route::get('/', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@search');
+    Route::get('add', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@add');
+    Route::get('view/{id}', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@save');
+    Route::post('delete', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@delete');
+    Route::get('pdf', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@pdf');
+    Route::get('excel', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@excel');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('cek_ambil_krs_komprehensif')->group(function () {
+    Route::get('/', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@search');
+    Route::get('add', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@add');
+    Route::get('view/{id}', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@save');
+    Route::post('delete', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@delete');
+    Route::get('pdf', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@pdf');
+    Route::get('excel', 'App\Http\Controllers\CekAmbilKrsKomprehensifController@excel');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_setup_bimbingan_proposal')->group(function () {
+    Route::get('/', 'App\Http\Controllers\SetupBimbinganProposalController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\SetupBimbinganProposalController@search');
+    Route::get('view/{prodiID}', 'App\Http\Controllers\SetupBimbinganProposalController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\SetupBimbinganProposalController@save');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('setup_bimbingan_proposal')->group(function () {
+    Route::get('/', 'App\Http\Controllers\SetupBimbinganProposalController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\SetupBimbinganProposalController@search');
+    Route::get('view/{prodiID}', 'App\Http\Controllers\SetupBimbinganProposalController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\SetupBimbinganProposalController@save');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_setup_jumlah_penguji')->group(function () {
+    Route::get('/', 'App\Http\Controllers\SetupJumlahPengujiController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\SetupJumlahPengujiController@search');
+    Route::get('add', 'App\Http\Controllers\SetupJumlahPengujiController@add');
+    Route::get('view/{id}', 'App\Http\Controllers\SetupJumlahPengujiController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\SetupJumlahPengujiController@save');
+    Route::post('delete', 'App\Http\Controllers\SetupJumlahPengujiController@delete');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('setup_jumlah_penguji')->group(function () {
+    Route::get('/', 'App\Http\Controllers\SetupJumlahPengujiController@index');
+    Route::match(['get', 'post'], 'search/{offset?}', 'App\Http\Controllers\SetupJumlahPengujiController@search');
+    Route::get('add', 'App\Http\Controllers\SetupJumlahPengujiController@add');
+    Route::get('view/{id}', 'App\Http\Controllers\SetupJumlahPengujiController@view');
+    Route::post('save/{save}', 'App\Http\Controllers\SetupJumlahPengujiController@save');
+    Route::post('delete', 'App\Http\Controllers\SetupJumlahPengujiController@delete');
+});
+
+Route::middleware(['CheckUserSession'])->prefix('mahasiswa')->group(function () {
+    Route::get('/', [MahasiswaController::class , 'index']);
+    Route::match (['get', 'post'], 'search/{offset?}', [MahasiswaController::class , 'search']);
+    Route::get('add', [MahasiswaController::class , 'add']);
+    Route::get('view/{id}', [MahasiswaController::class , 'view']);
+    Route::post('save/{save}', [MahasiswaController::class , 'save']);
+    Route::post('delete', [MahasiswaController::class , 'delete']);
+    Route::post('changeStatusKetua', [MahasiswaController::class , 'changeStatusKetua']);
+    Route::post('saveKons', [MahasiswaController::class , 'saveKons']);
+    Route::post('daftarFile', [MahasiswaController::class , 'daftarFile']);
+    Route::get('showDocument', [MahasiswaController::class , 'showDocument']); // Updated to GET since redirect uses it
+    Route::get('add_upload', [MahasiswaController::class , 'add_upload']);
+    Route::post('upload_excel', [MahasiswaController::class , 'upload_excel']);
+    Route::get('template_upload', [MahasiswaController::class , 'template_upload']);
+    Route::get('template_upload_biografi', [MahasiswaController::class , 'template_upload_biografi']);
+    Route::post('edit_excel', [MahasiswaController::class , 'edit_excel']);
+    Route::get('add_student', [MahasiswaController::class , 'add_student']);
+    Route::post('generate', [MahasiswaController::class , 'generate']);
+    Route::get('pdf', [MahasiswaController::class , 'pdf']);
+    Route::get('excel', [MahasiswaController::class , 'excel']);
+    Route::get('pdf_ktm', [MahasiswaController::class , 'pdf_ktm']);
+
+    // Ajax endpoints
+    Route::get('jsonSekolah', [MahasiswaController::class , 'jsonSekolah']);
+    Route::get('jsonPT', [MahasiswaController::class , 'jsonPT']);
+    Route::get('jsonNegara', [MahasiswaController::class , 'jsonNegara']);
+    Route::get('json_mahasiswa2', [MahasiswaController::class , 'json_mahasiswa2']);
+    Route::get('changeProdiPT', [MahasiswaController::class , 'changeProdiPT']);
+    Route::post('changeWilayah', [MahasiswaController::class , 'changeWilayah']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_mahasiswa')->group(function () {
+    Route::get('json_mahasiswa2', [MahasiswaController::class , 'json_mahasiswa2']);
+    Route::get('json_mahasiswa/{type}', [MahasiswaController::class , 'json_mahasiswa']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('mahasiswa')->group(function () {
+    Route::get('json_mahasiswa/{type}', [MahasiswaController::class , 'json_mahasiswa']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('dosen')->group(function () {
+    Route::get('/', [DosenController::class , 'index']);
+    Route::get('rekap', [DosenController::class , 'rekap_dosen']);
+    Route::match (['get', 'post'], 'filter/{offset?}', [DosenController::class , 'filter']);
+    Route::get('add', [DosenController::class , 'add']);
+    Route::get('view/{id}', [DosenController::class , 'view']);
+    Route::post('save/{save}', [DosenController::class , 'save']);
+    Route::get('add_upload', [DosenController::class , 'add_upload']);
+    Route::get('template_upload', [DosenController::class , 'template_upload']);
+    Route::post('upload_excel', [DosenController::class , 'upload_excel']);
+    Route::post('hapus', [DosenController::class , 'hapus']);
+    Route::get('pdf', [DosenController::class , 'pdf']);
+    Route::get('excel', [DosenController::class , 'excel']);
+    Route::get('excel_rekap', [DosenController::class , 'excel_rekap']);
+    Route::post('generate', [DosenController::class , 'generate']);
+    Route::get('json_dosen', [DosenController::class , 'json_dosen']);
+    Route::get('json_dosen_id', [DosenController::class , 'json_dosen_id']);
+    Route::get('kardos/{id}', [DosenController::class , 'kardos']);
+    Route::get('cetak_izin', [DosenController::class , 'cetak_izin']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('pembimbing')->group(function () {
+    Route::get('/', [PembimbingController::class , 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [PembimbingController::class , 'search']);
+    Route::get('add', [PembimbingController::class , 'add']);
+    Route::get('add_student/{pemid}', [PembimbingController::class , 'add_student']);
+    Route::post('delete_student', [PembimbingController::class , 'delete_student']);
+    Route::get('statusbimbingan/{pemid}', [PembimbingController::class , 'statusbimbingan']);
+    Route::post('search_statusbimbingan', [PembimbingController::class , 'search_statusbimbingan']);
+    Route::get('view/{id}', [PembimbingController::class , 'view']);
+    Route::post('save/{save}', [PembimbingController::class , 'save']);
+    Route::post('delete', [PembimbingController::class , 'delete']);
+    Route::get('pdf', [PembimbingController::class , 'pdf']);
+    Route::get('excel', [PembimbingController::class , 'excel']);
+    Route::get('excel_', [PembimbingController::class , 'excel_']);
+    Route::get('pdf22', [PembimbingController::class , 'pdf22']);
+    Route::get('excel22', [PembimbingController::class , 'excel22']);
+    Route::match(['get', 'post'], 'paging/{offset?}', [PembimbingController::class , 'paging']);
+    Route::match(['get', 'post'], 'paging2/{offset?}', [PembimbingController::class , 'paging2']);
+    Route::get('changedosenpembimbing', [PembimbingController::class , 'changedosenpembimbing']);
+    Route::get('approvalPA', [PembimbingController::class , 'approvalPA']);
+    Route::post('searchDraftPA', [PembimbingController::class , 'searchDraftPA']);
+    Route::post('changeApproval', [PembimbingController::class , 'changeApproval']);
+    Route::get('tools_update_tahun_berlaku', [PembimbingController::class , 'tools_update_tahun_berlaku']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('list_dosen_kbk')->group(function () {
+    Route::get('/', [ListDosenKbkController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [ListDosenKbkController::class, 'search']);
+    Route::post('delete', [ListDosenKbkController::class, 'delete']);
+    Route::get('pdf', [ListDosenKbkController::class, 'pdf']);
+    Route::get('excel', [ListDosenKbkController::class, 'excel']);
+    Route::get('excel_', [ListDosenKbkController::class, 'excel_']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('rekap_pembimbing')->group(function () {
+    Route::get('/', [RekapPembimbingController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [RekapPembimbingController::class, 'search']);
+    Route::get('view/{id}', [RekapPembimbingController::class, 'view']);
+    Route::get('pdf', [RekapPembimbingController::class, 'pdf']);
+    Route::get('excel', [RekapPembimbingController::class, 'excel']);
+    Route::get('excel_', [RekapPembimbingController::class, 'excel_']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('rekap_pembimbingskripsi')->group(function () {
+    Route::get('/', [RekapPembimbingSkripsiController::class, 'index']);
+    Route::match(['get', 'post'], 'filter/{offset?}', [RekapPembimbingSkripsiController::class, 'filter']);
+    Route::get('pdf', [RekapPembimbingSkripsiController::class, 'pdf']);
+    Route::get('excel', [RekapPembimbingSkripsiController::class, 'excel']);
+    Route::get('excel_', [RekapPembimbingSkripsiController::class, 'excel_']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_tahun')->group(function () {
+    Route::post('changetahun', [TahunController::class, 'changetahun']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_generatenim')->group(function () {
+    Route::get('/', [C_generatenim::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [C_generatenim::class, 'search']);
+    Route::post('generate', [C_generatenim::class, 'generate']);
+    Route::post('batalGenerate', [C_generatenim::class, 'batalGenerate']);
+    Route::get('pdf', [C_generatenim::class, 'pdf']);
+    Route::get('excel', [C_generatenim::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('generatenim')->group(function () {
+    Route::get('/', [C_generatenim::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [C_generatenim::class, 'search']);
+    Route::post('generate', [C_generatenim::class, 'generate']);
+    Route::post('batalGenerate', [C_generatenim::class, 'batalGenerate']);
+    Route::get('pdf', [C_generatenim::class, 'pdf']);
+    Route::get('excel', [C_generatenim::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_editnpm')->group(function () {
+    Route::get('/', [C_editnpm::class, 'index']);
+    Route::post('lihat_mahasiswa', [C_editnpm::class, 'lihat_mahasiswa']);
+    Route::post('save', [C_editnpm::class, 'save']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('editnpm')->group(function () {
+    Route::get('/', [C_editnpm::class, 'index']);
+    Route::post('lihat_mahasiswa', [C_editnpm::class, 'lihat_mahasiswa']);
+    Route::post('save', [C_editnpm::class, 'save']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_kelas')->group(function () {
+    Route::get('/', [KelasController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [KelasController::class, 'search']);
+    Route::get('add', [KelasController::class, 'add']);
+    Route::get('view/{id}', [KelasController::class, 'view']);
+    Route::post('save/{save}', [KelasController::class, 'save']);
+    Route::post('delete', [KelasController::class, 'delete']);
+    Route::get('pdf', [KelasController::class, 'pdf']);
+    Route::get('excel', [KelasController::class, 'excel']);
+    Route::get('excel_', [KelasController::class, 'excel_']);
+    Route::post('changekelas', [KelasController::class, 'changekelas']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('kelas')->group(function () {
+    Route::get('/', [KelasController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [KelasController::class, 'search']);
+    Route::get('add', [KelasController::class, 'add']);
+    Route::get('view/{id}', [KelasController::class, 'view']);
+    Route::post('save/{save}', [KelasController::class, 'save']);
+    Route::post('delete', [KelasController::class, 'delete']);
+    Route::get('pdf', [KelasController::class, 'pdf']);
+    Route::get('excel', [KelasController::class, 'excel']);
+    Route::get('excel_', [KelasController::class, 'excel_']);
+    Route::post('changekelas', [KelasController::class, 'changekelas']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_student_record')->group(function () {
+    Route::get('/', [StudentRecordController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [StudentRecordController::class, 'search']);
+    Route::get('disetujui/{mhswID}/{approval}', [StudentRecordController::class, 'disetujui']);
+    Route::post('s_disetujui', [StudentRecordController::class, 's_disetujui']);
+    Route::get('pelanggaran/{MhswID}', [StudentRecordController::class, 'pelanggaran']);
+    Route::post('s_pelanggaran', [StudentRecordController::class, 's_pelanggaran']);
+    Route::get('hasilstudi/{IDMhsw}', [StudentRecordController::class, 'hasilstudi']);
+    Route::get('transkrip/{MhswID}', [StudentRecordController::class, 'transkrip']);
+    Route::post('s_hasilstudi', [StudentRecordController::class, 's_hasilstudi']);
+    Route::get('kehadiran/{MhswID}', [StudentRecordController::class, 'kehadiran']);
+    Route::post('s_kehadiran', [StudentRecordController::class, 's_kehadiran']);
+    Route::get('detail_kehadiran/{MhswID}/{JadwalID}', [StudentRecordController::class, 'detail_kehadiran']);
+    Route::get('ipk/{mhswID}', [StudentRecordController::class, 'ipk']);
+    Route::get('pembayaran/{MhswID}', [StudentRecordController::class, 'pembayaran']);
+    Route::get('assesment/{MhswID}', [StudentRecordController::class, 'assesment']);
+    Route::post('s_assesment', [StudentRecordController::class, 's_assesment']);
+    Route::get('rekap_kehadiran/{MhswID}', [StudentRecordController::class, 'rekap_kehadiran']);
+    Route::post('s_rekap_kehadiran', [StudentRecordController::class, 's_rekap_kehadiran']);
+    Route::get('tagihan/{MhswID}', [StudentRecordController::class, 'tagihan']);
+    Route::post('s_tagihan', [StudentRecordController::class, 's_tagihan']);
+    Route::get('kwitansi', [StudentRecordController::class, 'kwitansi']);
+    Route::post('kirim_sp', [StudentRecordController::class, 'kirim_sp']);
+    Route::get('RiwayatSP/{MhswID}', [StudentRecordController::class, 'RiwayatSP']);
+    Route::post('riwayat_sp', [StudentRecordController::class, 'riwayat_sp']);
+    Route::get('cetakSP/{MhswID}/{ID}', [StudentRecordController::class, 'cetakSP']);
+    Route::post('list_diskon', [StudentRecordController::class, 'list_diskon']);
+    Route::get('pdf', [StudentRecordController::class, 'pdf']);
+    Route::get('excel_', [StudentRecordController::class, 'excel_']);
+    Route::get('excel', [StudentRecordController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('student_record')->group(function () {
+    Route::get('/', [StudentRecordController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [StudentRecordController::class, 'search']);
+    Route::get('disetujui/{mhswID}/{approval}', [StudentRecordController::class, 'disetujui']);
+    Route::post('s_disetujui', [StudentRecordController::class, 's_disetujui']);
+    Route::get('pelanggaran/{MhswID}', [StudentRecordController::class, 'pelanggaran']);
+    Route::post('s_pelanggaran', [StudentRecordController::class, 's_pelanggaran']);
+    Route::get('hasilstudi/{IDMhsw}', [StudentRecordController::class, 'hasilstudi']);
+    Route::get('transkrip/{MhswID}', [StudentRecordController::class, 'transkrip']);
+    Route::post('s_hasilstudi', [StudentRecordController::class, 's_hasilstudi']);
+    Route::get('kehadiran/{MhswID}', [StudentRecordController::class, 'kehadiran']);
+    Route::post('s_kehadiran', [StudentRecordController::class, 's_kehadiran']);
+    Route::get('detail_kehadiran/{MhswID}/{JadwalID}', [StudentRecordController::class, 'detail_kehadiran']);
+    Route::get('ipk/{mhswID}', [StudentRecordController::class, 'ipk']);
+    Route::get('pembayaran/{MhswID}', [StudentRecordController::class, 'pembayaran']);
+    Route::get('assesment/{MhswID}', [StudentRecordController::class, 'assesment']);
+    Route::post('s_assesment', [StudentRecordController::class, 's_assesment']);
+    Route::get('rekap_kehadiran/{MhswID}', [StudentRecordController::class, 'rekap_kehadiran']);
+    Route::post('s_rekap_kehadiran', [StudentRecordController::class, 's_rekap_kehadiran']);
+    Route::get('tagihan/{MhswID}', [StudentRecordController::class, 'tagihan']);
+    Route::post('s_tagihan', [StudentRecordController::class, 's_tagihan']);
+    Route::get('kwitansi', [StudentRecordController::class, 'kwitansi']);
+    Route::post('kirim_sp', [StudentRecordController::class, 'kirim_sp']);
+    Route::get('RiwayatSP/{MhswID}', [StudentRecordController::class, 'RiwayatSP']);
+    Route::post('riwayat_sp', [StudentRecordController::class, 'riwayat_sp']);
+    Route::get('cetakSP/{MhswID}/{ID}', [StudentRecordController::class, 'cetakSP']);
+    Route::post('list_diskon', [StudentRecordController::class, 'list_diskon']);
+    Route::get('pdf', [StudentRecordController::class, 'pdf']);
+    Route::get('excel_', [StudentRecordController::class, 'excel_']);
+    Route::get('excel', [StudentRecordController::class, 'excel']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('user')->group(function () {
+    Route::get('/', [UserController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [UserController::class, 'search']);
+    Route::post('changeid', [UserController::class, 'changeid']);
+    Route::get('add', [UserController::class, 'add']);
+    Route::get('view/{id}', [UserController::class, 'view']);
+    Route::post('save/{save}', [UserController::class, 'save']);
+    Route::post('delete', [UserController::class, 'delete']);
+    Route::get('pdf', [UserController::class, 'pdf']);
+    Route::get('excel', [UserController::class, 'excel']);
+    Route::get('generate_user/{tabel}', [UserController::class, 'generate_user']);
+    Route::get('generate_all_user', [UserController::class, 'generate_all_user']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_user')->group(function () {
+    Route::get('/', [UserController::class, 'index']);
+    Route::match(['get', 'post'], 'search/{offset?}', [UserController::class, 'search']);
+    Route::post('changeid', [UserController::class, 'changeid']);
+    Route::get('add', [UserController::class, 'add']);
+    Route::get('view/{id}', [UserController::class, 'view']);
+    Route::post('save/{save}', [UserController::class, 'save']);
+    Route::post('delete', [UserController::class, 'delete']);
+    Route::get('pdf', [UserController::class, 'pdf']);
+    Route::get('excel', [UserController::class, 'excel']);
+    Route::get('generate_user/{tabel}', [UserController::class, 'generate_user']);
+    Route::get('generate_all_user', [UserController::class, 'generate_all_user']);
+});
+
+// Reset Password - prefix: resetpassword (menu nav) + reset_password + c_resetpassword (backward compat)
+foreach (['resetpassword', 'reset_password', 'c_resetpassword'] as $resetPrefix) {
+    Route::middleware(['CheckUserSession'])->prefix($resetPrefix)->group(function () {
+        Route::get('/', [ResetPasswordController::class, 'index']);
+        Route::post('search/{offset?}', [ResetPasswordController::class, 'search']);
+        Route::post('save', [ResetPasswordController::class, 'save']);
+        Route::post('save_moodle', [ResetPasswordController::class, 'save_moodle']);
+        Route::get('dosen', [ResetPasswordController::class, 'dosen']);
+        Route::post('filterdosen/{offset?}', [ResetPasswordController::class, 'filterdosen']);
+        Route::get('karyawan', [ResetPasswordController::class, 'karyawan']);
+        Route::post('filterkaryawan/{offset?}', [ResetPasswordController::class, 'filterkaryawan']);
+    });
+}
+
+foreach (['konversi', 'c_konversi'] as $konversiPrefix) {
+    Route::middleware(['CheckUserSession'])->prefix($konversiPrefix)->group(function () {
+        Route::get('add_internal/{type?}', [KonversiController::class, 'add_internal']);
+        Route::get('view/{id}', [KonversiController::class, 'view']);
+        Route::post('save_internal/{save}', [KonversiController::class, 'save_internal']);
+        Route::post('json_nilai', [KonversiController::class, 'json_nilai']);
+        Route::post('change_bobot', [KonversiController::class, 'change_bobot']);
+        Route::post('cek_npm', [KonversiController::class, 'cek_npm']);
+        Route::post('get_last_npm', [KonversiController::class, 'get_last_npm']);
+        Route::post('get_param_mahasiswa', [KonversiController::class, 'get_param_mahasiswa']);
+        Route::post('delete_detail', [KonversiController::class, 'delete_detail']);
+    });
+}
+
+Route::middleware(['CheckUserSession'])->prefix('c_detailkurikulum')->group(function () {
+    Route::get('json_mk', [DetailKurikulumController::class, 'json_mk']);
+});
+
+Route::middleware(['CheckUserSession'])->prefix('c_kurikulum')->group(function () {
+    Route::post('onchange', [KurikulumController::class, 'onchange']);
+});

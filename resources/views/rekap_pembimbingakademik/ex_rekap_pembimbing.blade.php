@@ -1,0 +1,61 @@
+<table style="width:100%;" border="1">
+	<thead>
+		<tr>
+			<th colspan="7" align="center"><h5>Rekap Pembimbing Akademik</h5></th>
+		</tr>
+		<tr>
+			<th colspan="7" align="center">Pembimbing Akademik</th>
+		</tr>
+		<tr>
+			<th class="no" style="width:5%;">No.</th>
+			<th style="width:15%;">NIM</th>
+			<th style="width:25%">Nama Lengkap</th>
+			<th style="width:25%">Prodi</th>
+			<th style="width:7%">Jenjang</th>
+			<th style="width:7%">Tahun Masuk</th>
+			<th style="width:10%">Keterangan</th>
+		</tr>
+	</thead>
+	<tbody>
+	@foreach(($query ?? []) as $row)
+		@php
+			$row = (object) ((array) $row + [
+				'ID' => '',
+				'PembimbingID' => '',
+				'Nama' => '',
+			]);
+			$querymahasiswa = $list_mhsw[$row->PembimbingID] ?? [];
+		@endphp
+		<tr class="pembimbing_{{ $row->ID }}">
+			<td class="center" colspan="7" align="center">{{ $row->Nama }}</td>
+		</tr>
+		@if(count($querymahasiswa) <= 0)
+			<tr>
+				<td colspan="7" align="center" style="width:99%;"><b>Tidak ada mahasiswa yang dibimbing</b></td>
+			</tr>
+		@endif
+		@php $nomahasiswa = 0; @endphp
+		@foreach($querymahasiswa as $riw)
+			@php
+				$riw = (object) ((array) $riw + [
+					'IDMhsw' => '',
+					'NPM' => '',
+					'Nama' => '',
+					'ProdiID' => '',
+					'JenjangID' => '',
+					'TahunMasuk' => '',
+				]);
+			@endphp
+			<tr class="mahasiswa_{{ $riw->IDMhsw }}">
+				<td class="no" style="width:5%;">{{ ++$nomahasiswa }}.</td>
+				<td style="width:15%;">{{ $riw->NPM }}</td>
+				<td style="width:30%;">{{ $riw->Nama }}</td>
+				<td style="width:25%;">{{ $list_prodi[$riw->ProdiID] ?? '' }}</td>
+				<td style="width:7%;">{{ $list_jenjang[$riw->JenjangID] ?? '' }}</td>
+				<td style="width:7%;">{{ $riw->TahunMasuk }}</td>
+				<td style="width:10%;"></td>
+			</tr>
+		@endforeach
+	@endforeach
+	</tbody>
+</table>

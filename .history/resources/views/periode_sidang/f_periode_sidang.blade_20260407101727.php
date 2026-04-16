@@ -1,0 +1,202 @@
+@php
+    $moduleSegment = request()->segment(1) ?: 'c_periode_sidang';
+    if (empty($row)) {
+        $row = (object) [
+            'ID' => '',
+            'NamaPeriode' => '',
+            'TanggalMulai' => '',
+            'TanggalSelesai' => '',
+            'TahunID' => '',
+            'ProgramID' => '',
+            'ProdiID' => '',
+        ];
+        $btn = __('header_lang.add');
+    } else {
+        $btn = __('header_lang.edit');
+    }
+    $saveMode = (int) $save;
+@endphp
+
+@extends('layouts.template1')
+@section('content')
+<div class="card">
+    <div class="card-body">
+        <form id="f_periode_sidang" data-save="{{ $saveMode }}" data-row-id="{{ $row->ID }}" data-index-url="{{ url($moduleSegment) }}" action="{{ url($moduleSegment . '/save/' . $saveMode) }}" enctype="multipart/form-data">
+        @csrf
+        <input type="hidden" name="ID" id="ID" value="{{ $row->ID }}">
+        <h3>Periode Sidang</h3>
+            <div class="form-row mt-3">
+                <div class="form-group col-md-12">
+                    <label class="col-form-label" for="TahunID">Tahun/Semester *</label>
+                    <div class="controls">
+                        <select class="form-control" id="TahunID" name="TahunID">
+                            <option value="">Pilih</option>
+                            @foreach ($tahunOptions as $riw)
+                                @php
+                                    if ($saveMode == 1) {
+                                        $select = ($riw->ProsesBuka == 1) ? 'selected' : '';
+                                    } else {
+                                        $select = ($row->TahunID == $riw->ID) ? 'selected' : '';
+                                    }
+                                    $aktif = ($riw->ProsesBuka == 1) ? '(Aktif)' : '';
+                                @endphp
+                                <option value="{{ $riw->ID }}" {{ $select }}>{{ $riw->Nama }} {{ $aktif }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-12">
+                    <label class="col-form-label" for="ProgramID">Program Kuliah *</label>
+                    <div class="controls">
+                        <select class="form-control" id="ProgramID" name="ProgramID">
+                            <option value="">Pilih</option>
+                            @foreach ($programOptions as $riw)
+                                <option value="{{ $riw->ID }}" {{ $riw->ID == $row->ProgramID ? 'selected' : '' }}>{{ $riw->Nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group col-md-12">
+                    <label class="col-form-label" for="ProdiID">Program Studi *</label>
+                    <div class="controls">
+                        <select class="form-control" id="ProdiID" name="ProdiID">
+                            <option value="">Pilih</option>
+                            @foreach ($prodiOptions as $riw)
+                                <option value="{{ $riw->ID }}" {{ $riw->ID == $row->ProdiID ? 'selected' : '' }}>{{ get_field($riw->JenjangID, 'jenjang') }} | {{ $riw->Nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                @if ($saveMode == 2)
+                <div class="form-group col-md-12">
+                    <label class="col-form-label" for="NamaPeriode">Nama Periode *</label>
+                    <div class="controls">
+                        <p>{{ $row->NamaPeriode }}</p>
+                    </div>
+                </div>
+                @endif
+
+                <div class="form-group col-md-12">
+                    <label class="col-form-label" for="TanggalMulai">Tanggal Mulai Pendaftaran *</label>
+                    <div class="controls">
+                        <input type="text" id="TanggalMulai" name="TanggalMulai" class="form-control" value="{{ tgl($row->TanggalMulai, '04') }}" />
+                    </div>
+                </div>
+
+                <div class="form-group col-md-12">
+                    <label class="col-form-label" for="TanggalSelesai">Tanggal Selesai Pendaftaran *</label>
+                    <div class="controls">
+                        <input type="text" id="TanggalSelesai" name="TanggalSelesai" class="form-control" value="{{ tgl($row->TanggalSelesai, '04') }}" />
+                    </div>
+                </div>
+            </div>
+        <button onClick="btnEdit(formSaveMode,1)" type="button" class="btn btn-bordered-success waves-effect width-md waves-light btnEdit">{{ $btn }} Data <icon class="icon-ok-circle icon-white-t"></icon></button>
+        <button type="submit" class="btn btn-bordered-primary waves-effect width-md waves-light btnSave">{{ __('header_lang.save') }} Data <icon class="icon-check icon-white-t"></icon></button>
+        <button type="button" onClick="back()" class="btn btn-bordered-danger waves-effect width-md waves-light">{{ __('header_lang.back') }} <icon class="icon-share-alt icon-white-t"></icon></button>
+        </form>
+    </div>
+</div>
+
+@push('scripts')
+<script type="text/javascript">
+kalender('TanggalMulai');
+kalender('TanggalSelesai');
+
+var periodeSidangForm = document.getElementById('f_periode_sidang');
+var formSaveMode = Number(periodeSidangForm.dataset.save || 0);
+var rowId = periodeSidangForm.dataset.rowId || '';
+var indexUrl = periodeSidangForm.dataset.indexUrl || '';
+
+$('#f_periode_sidang').validate({
+    rules: {
+        TahunID: {
+            required: true
+        },
+        ProgramID: {
+            required: true
+        },
+        ProdiID: {
+            required: true
+        },
+        TanggalMulai: {
+            required: true
+        },
+        TanggalSelesai: {
+            required: true
+        }
+    },
+    submitHandler: function(form){
+        var formData = new FormData(form);
+
+        $.ajax({
+            type:'POST',
+            url: $(form).attr('action'),
+            data:formData,
+            cache:false,
+            contentType: false,
+            processData: false,
+            success:function(data){
+                if(data == 'gagal'){
+                    alertfail();
+                    berhasil();
+                }else{
+                    if(formSaveMode == 1)
+                    {
+                        window.location = indexUrl;
+                    }
+
+                    if(formSaveMode == 2)
+                    {
+                        load_content('{{ $moduleSegment }}/view/' + rowId);
+                    }
+                    $( '.alert-success' ).animate({ backgroundColor: '#dff0d8' }, 1000 );
+                    $( '.alert-success' ).animate({ backgroundColor: '#b6ef9e' }, 1000 );
+                    $( '.alert-success' ).animate({ backgroundColor: '#dff0d8' }, 1000 );
+                    $( '.alert-success' ).animate({ backgroundColor: '#b6ef9e' }, 1000 );
+
+                    $('.alert-success').show();
+                    $('.alert-success-content').html("{{ __('header_lang.alert-success') }}");
+                    window.setTimeout(function() { $('.alert-success').slideUp(); }, 10000);
+                }
+            },
+            error: function(){
+                $( '.alert-error' ).animate({ backgroundColor: '#ec9b9b' }, 1000 );
+                $( '.alert-error' ).animate({ backgroundColor: '#df3d3d' }, 1000 );
+                $( '.alert-error' ).animate({ backgroundColor: '#ec9b9b' }, 1000 );
+                $( '.alert-error' ).animate({ backgroundColor: '#df3d3d' }, 1000 );
+
+                $('.alert-error').show();
+                $('.alert-error-content').html("{{ __('header_lang.alert-error') }}");
+                window.setTimeout(function() { $('.alert-error').slideUp('slow'); }, 6000);
+            }
+        });
+    }
+});
+
+function btnEdit(type,checkid) {
+    $('input').attr('disabled',true);
+    $('input:file').attr('disabled',true);
+    $('input:radio').attr('disabled',true);
+    $('button:submit').attr('disabled',true);
+    $('select').attr('disabled',true);
+    $('textarea').attr('disabled',true);
+    $('.btnSave').css('display','none');
+
+    if (checkid == 1)
+    {
+        $('input').removeAttr('disabled');
+        $('input:file').removeAttr('disabled');
+        $('input:radio').removeAttr('disabled');
+        $('select').removeAttr('disabled');
+        $('textarea').removeAttr('disabled');
+        $('button:submit').removeAttr('disabled');
+        $('.btnEdit').fadeOut(0);
+        $('.btnSave').fadeIn(0);
+    }
+}
+btnEdit(formSaveMode);
+</script>
+@endpush
+
+@endsection

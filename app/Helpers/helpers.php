@@ -77,9 +77,9 @@ if (!function_exists('get_list_grade_berlaku')) {
         if (!empty($prodiID)) {
             $where  .= ' AND FIND_IN_SET("' . $prodiID . '", setting_pemberlakuan_bobot.ProdiID) != 0';
         }
-        $sql    = "SELECT bobot.* FROM bobot 
+        $sql    = "SELECT bobot.* FROM bobot
             INNER JOIN bobot_master on bobot_master.ID=bobot.BobotMasterID
-            INNER JOIN setting_pemberlakuan_bobot on setting_pemberlakuan_bobot.BobotMasterID=bobot.BobotMasterID 
+            INNER JOIN setting_pemberlakuan_bobot on setting_pemberlakuan_bobot.BobotMasterID=bobot.BobotMasterID
             WHERE 1=1 " . $where . " order by bobot.Bobot DESC";
 
         $db     = DB::select($sql);
@@ -103,9 +103,9 @@ if (!function_exists('get_grade_return')) {
             if (!empty($prodiID)) {
                 $where  .= ' AND FIND_IN_SET("' . $prodiID . '", setting_pemberlakuan_bobot.ProdiID) != 0';
             }
-            $sql    = "SELECT bobot.* FROM bobot 
+            $sql    = "SELECT bobot.* FROM bobot
                 INNER JOIN bobot_master on bobot_master.ID=bobot.BobotMasterID
-                INNER JOIN setting_pemberlakuan_bobot on setting_pemberlakuan_bobot.BobotMasterID=bobot.BobotMasterID 
+                INNER JOIN setting_pemberlakuan_bobot on setting_pemberlakuan_bobot.BobotMasterID=bobot.BobotMasterID
                 WHERE (" . $nilai . " BETWEEN bobot.MinNilai AND bobot.MaxNilai) " . $where . " order by bobot.Bobot DESC";
 
             $db     = DB::selectOne($sql);
@@ -136,9 +136,9 @@ if (!function_exists('get_bobot_angka')) {
         if (!empty($prodiID)) {
             $where  .= ' AND FIND_IN_SET("' . $prodiID . '", setting_pemberlakuan_bobot.ProdiID) != 0';
         }
-        $sql    = "SELECT bobot.* FROM bobot 
+        $sql    = "SELECT bobot.* FROM bobot
             INNER JOIN bobot_master on bobot_master.ID=bobot.BobotMasterID
-            INNER JOIN setting_pemberlakuan_bobot on setting_pemberlakuan_bobot.BobotMasterID=bobot.BobotMasterID 
+            INNER JOIN setting_pemberlakuan_bobot on setting_pemberlakuan_bobot.BobotMasterID=bobot.BobotMasterID
             WHERE 1=1 " . $where . " order by bobot.Bobot DESC";
 
         $db     = DB::select($sql);
@@ -248,7 +248,7 @@ if (!function_exists('sinkron_field_totalcicilan')) {
                 ->whereIn('Periode', $id_periode)
                 ->get();
             foreach ($list_tagihan_semester as $row_tagihan_semester) {
-                $jum_all_sem = DB::selectOne("SELECT 
+                $jum_all_sem = DB::selectOne("SELECT
                         SUM(ifnull(Jumlah,0)) as sum_jumlah,
                         SUM(ifnull(Sisa,0)) as sum_sisa
                         from tagihan_mahasiswa
@@ -270,10 +270,10 @@ if (!function_exists('sinkron_field_totalcicilan')) {
                 $tagihan_mahasiswa_termin_total = get_id($id_table, 'tagihan_mahasiswa_termin_total');
 
                 if ($tagihan_mahasiswa_termin_total && $tagihan_mahasiswa_termin_total->TagihanMahasiswaSemesterID_list) {
-                    $jum_all_semester = DB::selectOne("SELECT 
+                    $jum_all_semester = DB::selectOne("SELECT
                         SUM(ifnull(Jumlah,0)) as sum_jumlah,
                         SUM(ifnull(Sisa,0)) as sum_sisa
-                        from tagihan_mahasiswa_semester 
+                        from tagihan_mahasiswa_semester
                         where ID in ($tagihan_mahasiswa_termin_total->TagihanMahasiswaSemesterID_list) ");
 
                     $sum_semester_jumlah = $jum_all_semester->sum_jumlah ?? 0;
@@ -312,7 +312,7 @@ if (!function_exists('update_opsi_mahasiswa')) {
         foreach ($arr_TahunID as $TahunID) {
             $t = get_id($TahunID, 'tahun');
             if (!$t) continue;
-            
+
             $cekTagihan = DB::table('tagihan_mahasiswa')
                 ->join('jenisbiaya', 'jenisbiaya.ID', '=', 'tagihan_mahasiswa.JenisBiayaID')
                 ->where('tagihan_mahasiswa.MhswID', $MhswID)
@@ -415,14 +415,14 @@ if (!function_exists('update_opsi_mahasiswa')) {
             else if ($setupUAS && $setupUAS->Persen <= $totalCicilanUAS && $setupUAS->Tipe == 'nominal') $opsiUpdate['UAS'] = '1';
 
             if ($persentaseBayar == 100.0) { $opsiUpdate['KHS'] = '1'; $opsiUpdate['TRANSKRIP'] = '1'; }
-            
+
             if (empty($cek_tagihan_sebelumnya) || ($cekTagihan_sebelumnya_val && $cekTagihan_sebelumnya_val->sisa_tagihan == '0')) {
                 if (count($opsiUpdate) > 0) {
                     $opsiWhere = ['MhswID' => $MhswID, 'TahunID' => $t->ID];
                     $jumOpsi = DB::table('opsi_mahasiswa')->where($opsiWhere)->count();
                     if ($jumOpsi > 0) DB::table('opsi_mahasiswa')->where($opsiWhere)->update($opsiUpdate);
                     else { $opsiUpdate['MhswID'] = $MhswID; $opsiUpdate['TahunID'] = $t->ID; DB::table('opsi_mahasiswa')->insert($opsiUpdate); }
-                    
+
                     $apiElearning = app(\App\Library\ApiElearning::class);
                     if ($m && method_exists($apiElearning, 'insert_akses_uts_uas')) {
                         $apiElearning->insert_akses_uts_uas($m->NPM, $t->TahunID, (int)($opsiUpdate['UTS'] ?? 0), (int)($opsiUpdate['UAS'] ?? 0));
@@ -994,7 +994,7 @@ if (!function_exists('logs')) {
             $date = date("Y-m-d H:i:s");
             $username = $u->Nama;
             $nama = $iden->Nama;
-            
+
             $logContent = "[$ip][$url][$date][$username][$nama] \r\n" . $note . "\r\n";
             file_put_contents($_logfilename, $logContent, FILE_APPEND);
         }
@@ -1191,7 +1191,7 @@ if (!function_exists('update_tagihan_sks')) {
             if ($tagihanMahasiswaID && $tagihanMahasiswaSemesterID) {
                 $jum_all_semester = DB::table('tagihan_mahasiswa')->where('TagihanMahasiswaSemesterID', $tagihanMahasiswaSemesterID)
                     ->selectRaw('SUM(ifnull(TotalTagihan,0)) as sum_t, SUM(ifnull(Jumlah,0)) as sum_j, SUM(ifnull(Sisa,0)) as sum_s')->first();
-                
+
                 DB::table('tagihan_mahasiswa_semester')->where('ID', $tagihanMahasiswaSemesterID)->update([
                     'TotalTagihan' => $jum_all_semester->sum_t,
                     'Jumlah' => $jum_all_semester->sum_j,
@@ -1359,7 +1359,7 @@ if (!function_exists('update_tagihan_denda')) {
         if ($tagihanMahasiswaID && $tagihanMahasiswaSemesterID) {
             $jum_all_semester = DB::table('tagihan_mahasiswa')->where('TagihanMahasiswaSemesterID', $tagihanMahasiswaSemesterID)
                 ->selectRaw('SUM(ifnull(TotalTagihan,0)) as sum_t, SUM(ifnull(Jumlah,0)) as sum_j, SUM(ifnull(Sisa,0)) as sum_s')->first();
-            
+
             DB::table('tagihan_mahasiswa_semester')->where('ID', $tagihanMahasiswaSemesterID)->update([
                 'TotalTagihan' => $jum_all_semester->sum_t,
                 'Jumlah' => $jum_all_semester->sum_j,
@@ -1570,9 +1570,9 @@ if (!function_exists('update_tagihan_variable')) {
         $TahunMasuk = $mhs->TahunMasuk;
         $JalurPendaftaran = $mhs->jalur_pmb;
         $JenisPendaftaran = $mhs->StatusPindahan;
-        
+
         $Jenis = $array_jb_khusus[$JenisBiayaID];
-        $whereHarga = "(ProgramID='$ProgramID' OR ProgramID='0') AND (ProdiID='$ProdiID' OR ProdiID='0') 
+        $whereHarga = "(ProgramID='$ProgramID' OR ProgramID='0') AND (ProdiID='$ProdiID' OR ProdiID='0')
                       AND (JenisPendaftaran='$JenisPendaftaran' OR JenisPendaftaran='0') AND (TahunMasuk='$TahunMasuk' OR TahunMasuk='0') ";
 
         if (in_array($Jenis, $array_per_tanggal)) {
@@ -1795,7 +1795,7 @@ if (!function_exists('sinkron_draft_tagihan_mahasiswa')) {
                 }
             }
             DB::table('draft_tagihan_mahasiswa')->where('ID', $row_tagihan->ID)->update(['DraftTagihanMahasiswaSemesterID' => $draftTagihanMahasiswaSemesterID]);
-            
+
             if ($draftTagihanMahasiswaSemesterID) {
                 $tag_s = DB::table('draft_tagihan_mahasiswa_semester')->where('ID', $draftTagihanMahasiswaSemesterID)->first();
                 $jum = DB::table('draft_tagihan_mahasiswa')->where('DraftTagihanMahasiswaSemesterID', $draftTagihanMahasiswaSemesterID)
@@ -1849,7 +1849,7 @@ if (!function_exists('tgl')) {
     function tgl($tgl, $type = "01")
     {
         if (empty($tgl) || str_starts_with($tgl, '0000-00-00')) return "-";
-        
+
         $jam = (strlen($tgl) >= 19 && !str_ends_with($tgl, '00:00:00')) ? substr($tgl, 11, 8) : '';
         $bulan = ['01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April', '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus', '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember'];
         $month = ['01' => 'January', '02' => 'February', '03' => 'March', '04' => 'April', '05' => 'May', '06' => 'June', '07' => 'July', '08' => 'August', '09' => 'September', '10' => 'October', '11' => 'November', '12' => 'December'];
@@ -2664,7 +2664,11 @@ if (!function_exists('view_ipk')) {
         $listData2 = [];
         $except_nilai = [];
 
-        $row_hide_nilai_huruf = DB::table('setup_app')->where('Nama', 'setup_hide_nilai_huruf')->first();
+        try {
+            $row_hide_nilai_huruf = DB::table(env("DB_MASTER_AIS_NAME") . ".setup_app")->where('Nama', 'setup_hide_nilai_huruf')->first();
+        } catch (\Throwable $exception) {
+            $row_hide_nilai_huruf = null;
+        }
         if ($row_hide_nilai_huruf) {
             $metadata_hide_nilai_huruf = json_decode($row_hide_nilai_huruf->metadata, true);
             if ($metadata_hide_nilai_huruf) {
@@ -2872,12 +2876,12 @@ if (!function_exists('get_semester')) {
             }
         }
 
-        $sql = "SELECT COUNT(a.TahunID) as Semester FROM (	
+        $sql = "SELECT COUNT(a.TahunID) as Semester FROM (
 					SELECT a.TahunID FROM rencanastudi a
 					INNER JOIN tahun b ON a.TahunID = b.ID
 					WHERE a.MhswID = ? " . $whr . " AND b.Semester != '3' AND b.Semester != 'SP' GROUP BY a.TahunID
 				) a";
-        
+
         return DB::selectOne($sql, [$MhswID]);
     }
 }
@@ -2907,7 +2911,7 @@ if (!function_exists('get_status_nilai_mahasiswa')) {
                 $mkBobot[$valAwal->MKKode] = $valAwal->Bobot;
             }
         }
-        
+
         // Note: listData only contains NilaiHuruf. The original logic used $valAwal->NamaMataKuliah in lower.
         // Re-refactoring to maintain logic:
         $listDataObj = [];
@@ -2954,12 +2958,12 @@ if (!function_exists('get_semester2')) {
             }
         }
 
-        $sql = "SELECT COUNT(a.TahunID) as Semester FROM (	
+        $sql = "SELECT COUNT(a.TahunID) as Semester FROM (
 					SELECT a.TahunID FROM rencanastudi a
 					INNER JOIN tahun b ON a.TahunID = b.ID
 					WHERE a.MhswID = ? " . $whr . " AND b.Semester != '3' GROUP BY a.TahunID
 				) a";
-        
+
         return DB::selectOne($sql, [$MhswID]);
     }
 }
@@ -2975,13 +2979,13 @@ if (!function_exists('get_semester_khs')) {
             }
         }
 
-        $sql = "SELECT COUNT(a.TahunID) as Semester FROM (	
+        $sql = "SELECT COUNT(a.TahunID) as Semester FROM (
 					SELECT a.TahunID FROM nilai a
 					INNER JOIN mahasiswa b ON a.MhswID = b.ID
-					INNER JOIN tahun ON a.TahunID=tahun.ID 
+					INNER JOIN tahun ON a.TahunID=tahun.ID
 					WHERE b.ID = ? " . $whr . " AND tahun.Semester != '3' GROUP BY a.TahunID
 				) a";
-        
+
         return DB::selectOne($sql, [$MhswID]);
     }
 }
@@ -3103,7 +3107,7 @@ if (!function_exists('sendNotification')) {
         $url = 'https://fcm.googleapis.com/fcm/send';
         $fields = array('to' => $idGCM, 'data' => $message);
         $headers = array('Authorization: key=' . $apiKey, 'Content-Type: application/json');
-        
+
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt($ch, CURLOPT_POST, true);
@@ -3126,7 +3130,7 @@ if (!function_exists('sendNotificationIos')) {
     function sendNotificationIos($token, $package, $message)
     {
         // Path logic needs to be adjusted for Laravel (e.g., storage_path())
-        $keyfile = base_path('AuthKey_V3RVTBF3M7.p8'); 
+        $keyfile = base_path('AuthKey_V3RVTBF3M7.p8');
         $keyid = 'V3RVTBF3M7';
         $teamid = 'D76P2K5H34';
         $bundleid = $package;
@@ -3489,22 +3493,22 @@ if (!function_exists('get_bayar_per_tahun_prodi')) {
 			$whr .= " AND a.JenisBiayaID='" . $JenisBiayaID . "' ";
 
 		$nowDate = date('Y-m-d');
-		$query = DB::select("SELECT 
+		$query = DB::select("SELECT
 										COUNT(*) AS jmldata,
 										SUM(b.Jumlah) AS total,
 										e.idsemesterbayar,
-										d.ProdiID 
+										d.ProdiID
 									  FROM
 										tagihan_mahasiswa a
-										LEFT JOIN cicilan_tagihan_mahasiswa b ON a.ID = b.TagihanMahasiswaID 
-										LEFT JOIN jenisbiaya c ON a.JenisBiayaID = c.ID 
-										INNER JOIN mahasiswa d ON a.UserID = d.ID 
-										INNER JOIN tahunbayar e ON e.nokwitansi = b.NoKwitansi 
-									  WHERE 
-										b.Verifikasi = 'Sudah' 
-										AND a.JenisMahasiswa = 'mhsw' 
-										AND a.TanggalTagihan <= '$nowDate' 
-  										AND b.TanggalBayarBank <= '$nowDate' 
+										LEFT JOIN cicilan_tagihan_mahasiswa b ON a.ID = b.TagihanMahasiswaID
+										LEFT JOIN jenisbiaya c ON a.JenisBiayaID = c.ID
+										INNER JOIN mahasiswa d ON a.UserID = d.ID
+										INNER JOIN tahunbayar e ON e.nokwitansi = b.NoKwitansi
+									  WHERE
+										b.Verifikasi = 'Sudah'
+										AND a.JenisMahasiswa = 'mhsw'
+										AND a.TanggalTagihan <= '$nowDate'
+  										AND b.TanggalBayarBank <= '$nowDate'
 										AND d.ProdiID IS NOT NULL
 										AND e.idsemesterbayar IS NOT NULL $whr
 									  GROUP BY a.ID,e.idsemesterbayar,d.ProdiID
@@ -3573,22 +3577,22 @@ if (!function_exists('get_bayar_per_angkatan_prodi')) {
 			$whr .= " AND a.ProgramID='" . $programid . "' ";
 
 		$nowDate = date('Y-m-d');
-		$query = DB::select("SELECT 
+		$query = DB::select("SELECT
 										COUNT(*) AS jmldata,
 										SUM(b.Jumlah) AS total,
 										d.TahunMasuk,
-										d.ProdiID 
+										d.ProdiID
 									  FROM
 										tagihan_mahasiswa a
-										LEFT JOIN cicilan_tagihan_mahasiswa b ON a.ID = b.TagihanMahasiswaID 
-										LEFT JOIN jenisbiaya c ON a.JenisBiayaID = c.ID 
-										INNER JOIN mahasiswa d ON a.UserID = d.ID 
-										INNER JOIN tahunbayar e ON e.nokwitansi = b.NoKwitansi 
-									  WHERE 
-										b.Verifikasi = 'Sudah' 
-										AND a.JenisMahasiswa = 'mhsw' 
-										AND a.TanggalTagihan <= '$nowDate' 
-  										AND b.TanggalBayarBank <= '$nowDate' 
+										LEFT JOIN cicilan_tagihan_mahasiswa b ON a.ID = b.TagihanMahasiswaID
+										LEFT JOIN jenisbiaya c ON a.JenisBiayaID = c.ID
+										INNER JOIN mahasiswa d ON a.UserID = d.ID
+										INNER JOIN tahunbayar e ON e.nokwitansi = b.NoKwitansi
+									  WHERE
+										b.Verifikasi = 'Sudah'
+										AND a.JenisMahasiswa = 'mhsw'
+										AND a.TanggalTagihan <= '$nowDate'
+  										AND b.TanggalBayarBank <= '$nowDate'
 										AND d.ProdiID IS NOT NULL
 										AND e.idsemesterbayar IS NOT NULL $whr
 									  GROUP BY a.ID,d.TahunMasuk,d.ProdiID
@@ -3618,22 +3622,22 @@ if (!function_exists('get_bayar_smt_lalu_angkatan_prodi')) {
 		$tahun_sblm = $tahun_sblm_row->ID ?? '';
 
 		$nowDate = date('Y-m-d');
-		$query = DB::select("SELECT 
+		$query = DB::select("SELECT
 										COUNT(*) AS jmldata,
 										SUM(b.Jumlah) AS total,
 										d.TahunMasuk,
-										d.ProdiID 
+										d.ProdiID
 									  FROM
 										tagihan_mahasiswa a
-										LEFT JOIN cicilan_tagihan_mahasiswa b ON a.ID = b.TagihanMahasiswaID 
-										LEFT JOIN jenisbiaya c ON a.JenisBiayaID = c.ID 
-										INNER JOIN mahasiswa d ON a.UserID = d.ID 
-										INNER JOIN tahunbayar e ON e.nokwitansi = b.NoKwitansi 
-									  WHERE 
-										b.Verifikasi = 'Sudah' 
-										AND a.JenisMahasiswa = 'mhsw' 
-										AND a.TanggalTagihan <= '$nowDate' 
-  										AND b.TanggalBayarBank <= '$nowDate' 
+										LEFT JOIN cicilan_tagihan_mahasiswa b ON a.ID = b.TagihanMahasiswaID
+										LEFT JOIN jenisbiaya c ON a.JenisBiayaID = c.ID
+										INNER JOIN mahasiswa d ON a.UserID = d.ID
+										INNER JOIN tahunbayar e ON e.nokwitansi = b.NoKwitansi
+									  WHERE
+										b.Verifikasi = 'Sudah'
+										AND a.JenisMahasiswa = 'mhsw'
+										AND a.TanggalTagihan <= '$nowDate'
+  										AND b.TanggalBayarBank <= '$nowDate'
 										AND d.ProdiID IS NOT NULL
 										AND e.idsemesterbayar IS NOT NULL $whr
 										AND a.Periode = ?
@@ -4181,10 +4185,10 @@ if (!function_exists('cek_ambil_krs_khusus')) {
                     $where_bobot_master = " AND bobot.BobotMasterID in (" . implode(",", $list_bobot_master_id) . ")";
                 }
 
-                $sql_nilai = "SELECT 
+                $sql_nilai = "SELECT
                     nilai.*, NamaMataKuliah as NamaMatakuliah, detailkurikulum.JenisMKID as JenisMKID,
                     detailkurikulum.Padanan
-                    from nilai 
+                    from nilai
                     LEFT join rencanastudi on rencanastudi.ID=nilai.rencanastudiID
                     inner join detailkurikulum on nilai.DetailKurikulumID=detailkurikulum.ID AND (detailkurikulum.JenisMKID != '4' OR detailkurikulum.JenisMKID IS NULL)
                     inner join bobot on nilai.NilaiHuruf=bobot.Nilai and bobot.Lulus='0' $where_bobot_master
@@ -4350,17 +4354,17 @@ if (!function_exists('cek_ambil_krs_skripsi')) {
             $cekIPKSKS = view_ipk($mahasiswa->ID);
 
             # hitung SKS yang sudah lulus
-            $sqlSKS = "SELECT 
-							  SUM(rencanastudi.TotalSKS) AS jml 
+            $sqlSKS = "SELECT
+							  SUM(rencanastudi.TotalSKS) AS jml
 							FROM
-							  rencanastudi 
-							  INNER JOIN nilai 
-							    ON nilai.rencanastudiID = rencanastudi.ID 
-							    AND nilai.NilaiHuruf IS NOT NULL 
-							    AND nilai.NilaiHuruf != '' 
-							  INNER JOIN bobot 
-							    ON bobot.Nilai = nilai.NilaiHuruf 
-							WHERE rencanastudi.MhswID = ? 
+							  rencanastudi
+							  INNER JOIN nilai
+							    ON nilai.rencanastudiID = rencanastudi.ID
+							    AND nilai.NilaiHuruf IS NOT NULL
+							    AND nilai.NilaiHuruf != ''
+							  INNER JOIN bobot
+							    ON bobot.Nilai = nilai.NilaiHuruf
+							WHERE rencanastudi.MhswID = ?
 							  AND rencanastudi.approval = '2'
 							  AND bobot.Lulus='0'";
 
@@ -4395,23 +4399,23 @@ if (!function_exists('cek_ambil_krs_skripsi')) {
             }
 
             if ($cekAmbil->Except) {
-                $sqlSKSExcept = "SELECT 
+                $sqlSKSExcept = "SELECT
 							 count(rencanastudi.ID) as jml
 							FROM
-							  rencanastudi 
-							  INNER JOIN nilai 
-							    ON nilai.rencanastudiID = rencanastudi.ID 
-							    AND nilai.NilaiHuruf IS NOT NULL 
-							    AND nilai.NilaiHuruf != '' 
-							  LEFT JOIN bobot_master 
-							    ON bobot_master.ID = ? 
-							  INNER JOIN bobot 
-							    ON bobot.BobotMasterID = bobot_master.ID 
-							    AND bobot.Nilai = nilai.NilaiHuruf 
-							WHERE rencanastudi.MhswID = ? 
+							  rencanastudi
+							  INNER JOIN nilai
+							    ON nilai.rencanastudiID = rencanastudi.ID
+							    AND nilai.NilaiHuruf IS NOT NULL
+							    AND nilai.NilaiHuruf != ''
+							  LEFT JOIN bobot_master
+							    ON bobot_master.ID = ?
+							  INNER JOIN bobot
+							    ON bobot.BobotMasterID = bobot_master.ID
+							    AND bobot.Nilai = nilai.NilaiHuruf
+							WHERE rencanastudi.MhswID = ?
 							  AND rencanastudi.approval = '2'
 							  AND bobot.ID in ($cekAmbil->Except) ";
-                
+
                 $cekExcept = DB::selectOne($sqlSKSExcept, [$mahasiswa->BobotMasterID, $mahasiswa->ID])->jml;
                 if ($cekExcept > 0) {
                     $hasil = false;
@@ -4420,25 +4424,25 @@ if (!function_exists('cek_ambil_krs_skripsi')) {
             }
 
             #Harcode nilai D hanya 1
-            $sqlD = "SELECT 
+            $sqlD = "SELECT
 						 rencanastudi.ID,detailkurikulum.ID as DetailKurikulumID,detailkurikulum.KonsentrasiID,detailkurikulum.JenisMKID
 						FROM
 						  rencanastudi
 						  INNER JOIN detailkurikulum
-						  	ON detailkurikulum.ID=rencanastudi.DetailKurikulumID 
-						  INNER JOIN nilai 
-						    ON nilai.rencanastudiID = rencanastudi.ID 
-						    AND nilai.NilaiHuruf IS NOT NULL 
-						    AND nilai.NilaiHuruf != '' 
-						  LEFT JOIN bobot_master 
-						    ON bobot_master.ID = ? 
-						  INNER JOIN bobot 
-						    ON bobot.BobotMasterID = bobot_master.ID 
-						    AND bobot.Nilai = nilai.NilaiHuruf 
-						WHERE rencanastudi.MhswID = ? 
+						  	ON detailkurikulum.ID=rencanastudi.DetailKurikulumID
+						  INNER JOIN nilai
+						    ON nilai.rencanastudiID = rencanastudi.ID
+						    AND nilai.NilaiHuruf IS NOT NULL
+						    AND nilai.NilaiHuruf != ''
+						  LEFT JOIN bobot_master
+						    ON bobot_master.ID = ?
+						  INNER JOIN bobot
+						    ON bobot.BobotMasterID = bobot_master.ID
+						    AND bobot.Nilai = nilai.NilaiHuruf
+						WHERE rencanastudi.MhswID = ?
 						  AND rencanastudi.approval = '2'
 						  AND bobot.Nilai='D'";
-            
+
             $cekD = DB::select($sqlD, [$mahasiswa->BobotMasterID, $mahasiswa->ID]);
 
             $countD = 0;
@@ -4460,25 +4464,25 @@ if (!function_exists('cek_ambil_krs_skripsi')) {
                 }
 
                 # Cek Apakah Lulus di matakuliah metopel
-                $sqlMetopel = "SELECT 
+                $sqlMetopel = "SELECT
 							  count(rencanastudi.ID) as jml
 							FROM
-							  rencanastudi 
+							  rencanastudi
 							  INNER JOIN detailkurikulum
-						  		ON detailkurikulum.ID=rencanastudi.DetailKurikulumID 
-							  INNER JOIN nilai 
-							    ON nilai.rencanastudiID = rencanastudi.ID 
-							    AND nilai.NilaiHuruf IS NOT NULL 
-							    AND nilai.NilaiHuruf != '' 
-							  LEFT JOIN bobot_master 
-							    ON bobot_master.ID = ? 
-							  INNER JOIN bobot 
-							    ON bobot.BobotMasterID = bobot_master.ID 
-							    AND bobot.Nilai = nilai.NilaiHuruf 
-							WHERE rencanastudi.MhswID = ? 
+						  		ON detailkurikulum.ID=rencanastudi.DetailKurikulumID
+							  INNER JOIN nilai
+							    ON nilai.rencanastudiID = rencanastudi.ID
+							    AND nilai.NilaiHuruf IS NOT NULL
+							    AND nilai.NilaiHuruf != ''
+							  LEFT JOIN bobot_master
+							    ON bobot_master.ID = ?
+							  INNER JOIN bobot
+							    ON bobot.BobotMasterID = bobot_master.ID
+							    AND bobot.Nilai = nilai.NilaiHuruf
+							WHERE rencanastudi.MhswID = ?
 							  AND rencanastudi.approval = '2'
 							  AND bobot.Lulus='0' AND detailkurikulum.Metopel='1' ";
-                
+
                 $cekMetopel = DB::selectOne($sqlMetopel, [$mahasiswa->BobotMasterID, $mahasiswa->ID])->jml;
                 if ($cekMetopel == 0) {
                     $hasil = false;
@@ -5125,14 +5129,14 @@ if (!function_exists('get_insert_query')) {
 		$key_string = '(' . implode(', ', $keys) . ')';
 		$insert_text = $insert_text . ' ' . $key_string;
 		$insert_text = $insert_text . ' VALUES ';
-		
+
 		$escaped_values = array_map(function($val) {
 			return '"' . addslashes((string)$val) . '"';
 		}, $values);
 
 		$value_string = '(' . implode(', ', $escaped_values) . ')';
 		$insert_text = $insert_text . $value_string;
-		
+
 		return $insert_text;
 	}
 }
@@ -5314,10 +5318,10 @@ if (!function_exists('generateQRCode')) {
 		if (!is_dir($path_file)) {
 			mkdir($path_file, 0755, true);
 		}
-		
+
 		$file_content = @file_get_contents($image_url);
 		if ($file_content === false) return false;
-		
+
 		$full_path = rtrim($path_file, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $name_file . ".png";
 		file_put_contents($full_path, $file_content);
 
@@ -5358,15 +5362,15 @@ if (!function_exists("kirim_email")) {
 				$mail->From = $mailfrom;
 				$mail->FromName = $mailname;
 				$mail->Subject = $subjek_email;
-				
+
 				if (!empty($attachment) && file_exists($attachment)) {
 					$mail->addAttachment($attachment);
 				}
-				
+
 				$mail->isHTML(true);
 				$mail->Body = $body_email;
 				$mail->AltBody = strip_tags($body_email);
-				
+
 				$mail->isSMTP();
 				$mail->Host = $fetch_setup['host'] ?? '';
 				$mail->Port = $fetch_setup['port'] ?? 587;
@@ -5374,7 +5378,7 @@ if (!function_exists("kirim_email")) {
 				$mail->Password = $fetch_setup['password'] ?? '';
 				$mail->SMTPAuth = true;
 				$mail->SMTPSecure = $fetch_setup['smtp_secure'] ?? 'ssl'; // Added default/parameterized
-				
+
 				$mail->send();
 
 				return ['status' => true, 'message' => "SUCCESS"];
@@ -5440,7 +5444,7 @@ if (!function_exists('get_template_wording')) {
 		$array_replace["[EMAIL_INSTITUSI]"] = (!empty($row_info_pmb["email"])) ? $row_info_pmb["email"] : ($row_institusi['EmailPT'] ?? "");
 		$array_replace["[WEB_INSTITUSI]"] = (!empty($row_info_pmb["web"])) ? $row_info_pmb["web"] : ($row_institusi['WebsitePT'] ?? "");
 		$array_replace["[ALAMAT_INSTITUSI]"] = $row_institusi["AlamatPT"] ?? "";
-		
+
 		$client_path = defined('CLIENT_PATH') ? CLIENT_PATH : url('/');
 		$array_replace["[LOGO_INSTITUSI]"] = isset($row_institusi['Gambar']) ? '<img src="' . $client_path . '/images/' . $row_institusi['Gambar'] . '" style="width:90px;max-width:90px;max-height:140px"/>' : '';
 
@@ -5528,7 +5532,7 @@ if (!function_exists('get_template_wording')) {
 					$total_tagihan += (int)$data_tagihan->TotalTagihan;
 				}
 
-				$table_tagihan = ' 
+				$table_tagihan = '
 					<div>
 					<table border = "1" style=" border-collapse: collapse;margin-left: auto;margin-right: auto;width:100%">
 						<tr>
@@ -5630,7 +5634,7 @@ if (!function_exists('copyDirectory')) {
 	function copyDirectory($path_old_dir_npm, $path_new_dir_npm)
 	{
 		if (!is_dir($path_old_dir_npm)) return;
-		
+
 		$rec_directory = new \RecursiveDirectoryIterator($path_old_dir_npm, \RecursiveDirectoryIterator::SKIP_DOTS);
 		$rec_inside = new \RecursiveIteratorIterator($rec_directory, \RecursiveIteratorIterator::SELF_FIRST);
 
@@ -5657,16 +5661,16 @@ if(!function_exists('create_breadcrumb')){
     {
         $i = 1;
         $uri = request()->segment($i);
-        
+
         $link = '<div class="row">';
         $link .= '<div class="col-md-12">';
         $link .= '<ol class="breadcrumb m-0">';
-        
+
         // Catatan: Jika kamu sekarang menggunakan reload halaman murni, href di bawah ini
         // sebaiknya diubah menjadi url('dashboard') bukan sekadar '#dashboard'
         $link .= '<li class="breadcrumb-item home align-self-center"><a href="'.url('dashboard').'"><i class="fe-home"></i></a></li>';
         $link .= '<li class="breadcrumb-item align-self-center dash"><a href="'.url('dashboard').'">Beranda</a></li>';
-        
+
         // Tambahan validasi $uri != null agar tidak infinite loop di Laravel
         while($uri != null && $uri != request()->segment(3))
         {
@@ -5674,10 +5678,10 @@ if(!function_exists('create_breadcrumb')){
             for($j = 1; $j <= $i; $j++){
                 $prep_link .= request()->segment($j) . '/';
             }
-            
+
             // Mengganti nama c_ (kalau masih ada) menjadi kosong
             $segment_name = ucwords(str_replace('_', ' ', str_replace('c_', '', request()->segment($i))));
-            
+
             if(request()->segment($i) == request()->segment(2) || request()->segment($i+1) == '')
             {
                 if(request()->segment(2) != 'index')
@@ -5700,15 +5704,15 @@ if(!function_exists('create_breadcrumb')){
                     $link .= $segment_name . '</li>';
                 }
             }
-        
+
             $i++;
             $uri = request()->segment($i);
         }
-        
+
         $link .= '</ol>';
         $link .= '</div>';
         $link .= '</div>';
-        
+
         return $link;
     }
 }
@@ -5730,10 +5734,10 @@ if(!function_exists('load_pagination')){
         $current_page = floor($offset / $limit) + 1;
 
         // Hardcode Bahasa Indonesia (karena kamu minta tidak pakai lang line dulu)
-        $next_link = 'Selanjutnya &raquo;';
-        $prev_link = '&laquo; Sebelumnya';
-        $last_link = 'Terakhir &raquo;';
-        $first_link = '&laquo; Pertama';
+        $next_link = 'Lanjut &raquo;';
+        $prev_link = '&laquo; Kembali';
+        $last_link = 'Akhir &raquo;';
+        $first_link = '&laquo; Awal';
 
         // Mulai membungkus HTML persis seperti format CI3 kamu
         $html = "<nav aria-label='Page navigation example'><ul class='pagination justify-content-end mt-2'>";
@@ -5786,18 +5790,18 @@ if(!function_exists('total_row')){
     function total_row($jml, $limit, $offset)
     {
         $z = $offset + $limit;
-        
+
         if($z > $jml) {
             $z = $jml;
         }
 
         // Mencegah error teks jika data kosong (menjadi 0 - 0)
         $start_data = ($jml > 0) ? ($offset + 1) : 0;
-        
+
         // Hardcode Bahasa Indonesia
         $ket = '<span>Menampilkan data ' . $start_data . ' - ' . $z . ' dari <b>' . $jml . '</b> data</span>';
-        
-        return $ket;    
+
+        return $ket;
     }
 }
 
@@ -5824,7 +5828,7 @@ if(!function_exists('cetak_header')){
 			$setup_daftar_nilai = null; // Menambahkan null safe fallback
 			$css = '';
 			$css .= "<style>.table_no_borders td { border: none !important; } .table_borders{border-top:1px;border-bottom:1px;border-right:1px;border-left:1px}</style>";
-			
+
 			$header = '
 				<table border="0" align="center" style="margin-top:-10px;font-family:arial;width: '.$lebar.';">
 					<tr>
@@ -5856,16 +5860,16 @@ if(!function_exists('cetak_header')){
 }
 
 if(!function_exists('cetak_header_excel')){
-    
+
     function cetak_header_excel($col='7')
     {
         // Migrasi dari $ci = &get_instance(); $ci->db->get("identitas");
         $raw = \Illuminate\Support\Facades\DB::table('identitas')->first();
-        
-        if($raw) 
+
+        if($raw)
         {
             // Menyesuaikan konvensi path asset Laravel (asumsi public/images)
-            $hostgambar = asset('images/' . $raw->Gambar); 
+            $hostgambar = asset('images/' . $raw->Gambar);
             if(!is_file(public_path('images/' . $raw->Gambar))){
                 $gambar = '';
             }else{
@@ -5892,16 +5896,16 @@ if(!function_exists('cetak_header_excel')){
             </table>
             <hr>
             ';
-            
+
         }
         else
         {
             $header = '';
         }
-        
+
         return $header;
     }
-    
+
 }
 
 if (! function_exists('get_photo')) {
@@ -5915,7 +5919,7 @@ if (! function_exists('get_photo')) {
         if ($cetak) {
             if ($foto) {
                 $tempPath = CLIENT_PATH . DIRECTORY_SEPARATOR . $namatabel_default . DIRECTORY_SEPARATOR . $kode . DIRECTORY_SEPARATOR . 'foto' . DIRECTORY_SEPARATOR . $foto;
-                
+
                 if (File::isFile($tempPath)) {
                     $path = $tempPath;
                 } else {
